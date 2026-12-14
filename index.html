@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heian Trainer — Onmyoji Arena: карта, лес, шикигами, тактика</title>
+<meta name="description" content="Фан-тренер по Onmyoji Arena: все шикигами, интерактивная карта, лес и боссы с таймерами, предметы, тактическая доска и драфт пик-бан.">
+<link rel="stylesheet" href="assets/style.css?v=10">
+</head>
+<body>
+<header class="header"><div class="wrap header-in">
+  <a class="logo" href="index.html"><span class="seal">陰陽</span><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-label="Открыть меню">☰</button>
+  <nav class="nav">
+    <a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="hero">
+  <div class="petals" id="petals"></div>
+  <div class="wrap">
+    <span class="eyebrow">Фан-проект · не аффилирован с NetEase</span>
+    <h1>Тренируйся в <span class="accent">Onmyoji Arena</span> — карта, лес и драфт в одном месте</h1>
+    <p class="lead">Изучай шикигами, кликай точки на карте, следи за таймерами Kraken, Serpent Priestess и Nen, собирай драфт и рисуй ротации на тактической доске — как у лучших MOBA-тренеров, только под Хэйан-кё.</p>
+    <div class="hero-btns">
+      <a class="btn" href="map.html">Открыть карту →</a>
+      <a class="btn ghost" href="planner.html">Тактическая доска</a>
+      <a class="btn ghost" href="draft.html">Драфт</a>
+      
+    </div>
+    <div class="stats-row">
+      <div class="stat"><b id="statShiki">—</b><span>шикигами в каталоге сайта (полный ростер — 142)</span></div>
+      <div class="stat"><b id="statItems">—</b><span>предметов с ценой и статами</span></div>
+      <div class="stat"><b id="statCamps">—</b><span>лагерей леса и боссов</span></div>
+      <div class="stat"><b>04:00</b><span>первый Kraken · Nen в 18:00</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap">
+  <h2 class="title rv">Что внутри</h2>
+  <p class="sub rv">Каждая страница — отдельный инструмент. Роли, линии, статы, умения, таймеры и предметы — реальные данные с проверенных источников (список — внизу).</p>
+  <div class="grid g3">
+    <article class="card rv"><div class="icon" style="font-family:var(--serif);color:var(--pink2)">霊</div><h3>Шикигами</h3><p>Каталог по ролям (Samurai, Mage, Marksman, Ninja, Tank, Support) и линиям. Поиск, фильтры, карточки с описанием роли и тренерскими рейтингами.</p><a href="shikigami.html">Смотреть каталог →</a></article>
+    <article class="card rv"><div class="icon" style="font-family:var(--serif);color:var(--teal)">図</div><h3>Интерактивная карта</h3><p>Собственная схема поля боя: базы, 20 башен, река, питы боссов и все лесные точки по координатам источника. Кликни маркер — справа карточка.</p><a href="map.html">Открыть карту →</a></article>
+    <article class="card rv"><div class="icon" style="font-family:var(--serif);color:#8fe08a">森</div><h3>Лес и боссы</h3><p>Kraken, Nen, Serpent Priestess (Orochi), Sougenbi, Namazu/Shinkiro, Кирины четырёх стихий, Parasite и остальные лагеря с таймерами.</p><a href="jungle.html">Изучить лес →</a></article>
+    <article class="card rv"><div class="icon" style="font-family:var(--serif);color:var(--gold)">剣</div><h3>Предметы</h3><p>Цены, статы и пассивы: оружие, магия, защита и лесные ножи с ветками Subdue. Фильтр по типу и сортировка по цене.</p><a href="items.html">В магазин →</a></article>
+    <article class="card rv"><div class="icon" style="font-family:var(--serif);color:var(--blue)">盤</div><h3>Тактика и драфт</h3><p>Ставь токены шикигами на карту, рисуй стрелки ротаций, ставь вижн и маркеры опасности. Фазы Early/Mid/Late, пик-бан обеих команд, экспорт PNG.</p><a href="planner.html">На доску →</a></article>
+    
+  </div>
+</section>
+
+<section class="block wrap" id="timers">
+  <h2 class="title rv">Часы матча и таймеры боссов</h2>
+  <p class="sub rv">Запусти матч — часы покажут, когда появятся Kraken (04:00), Serpent Priestess (10:00) и Nen (18:00). Убили босса? Жми «Убит» — начнётся обратный отсчёт респауна. Скорость можно ускорить для тренировки.</p>
+  <div class="toolbar rv">
+    <button class="btn" id="btnStart">Старт матча</button>
+    <button class="btn ghost" id="btnReset">Сбросить</button>
+    <label class="note">Скорость времени:
+      <select id="speed">
+        <option value="1">x1 — как в игре</option>
+        <option value="4">x4</option>
+        <option value="20">x20</option>
+        <option value="60">x60 — к эндгейму</option>
+      </select>
+    </label>
+    <span class="tcard" style="padding:8px 18px"><span class="note">Время матча</span> <b class="big" id="clock" style="font-size:26px">00:00</b></span>
+  </div>
+  <div class="timer-grid rv" id="events"></div>
+</section>
+
+<section class="block wrap">
+  <h2 class="title rv">Линия таймеров матча</h2>
+  <p class="sub rv">По данным карты Shikigami Index. Времена и респауны могут меняться от патча к патчу — перед серьёзной игрой сверяйся с описанием в клиенте.</p>
+  <div class="card rv" id="timeline"></div>
+</section>
+
+<section class="block wrap">
+  <h2 class="title rv">Гайды, мета и про-сцена</h2>
+  <p class="sub rv">Живые источники сообщества: сборки под свежий патч, тир-листы по линиям, разборы леса и новости сцены. Цифры и статы у нас на сайте — с Shikigami Index, здесь — куда смотреть дальше.</p>
+  <div class="grid g3">
+    <article class="card rv"><div class="icon" style="font-family:var(--serif);color:var(--gold)">筆</div><h3>Гайды и сборки</h3><p>Рекомендуемые сборки и порядок прокачки умений по каждому шикигами на Shikigami Index — там же цифры скиллов с каждого уровня.</p><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Открыть сборки →</a></article>
+    <article class="card rv"><div class="icon" style="font-family:var(--serif);color:var(--gold)">社</div><h3>Сообщество и мета</h3><p>r/OnmyojiArena: актуальные тир-листы по линиям, маршруты леса, разборы сборок под свежие патчи и тактические гайды от игроков.</p><a href="https://www.reddit.com/r/OnmyojiArena/" target="_blank" rel="noopener">Перейти в сообщество →</a></article>
+    <article class="card rv"><div class="icon" style="font-family:var(--serif);color:var(--gold)">杯</div><h3>Новости и киберспорт</h3><p>Официальные новости, патч-ноуты и события от NetEase — следи за изменениями меты перед драфтом.</p><a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт →</a></article>
+  </div>
+  <div class="card rv mt" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:240px"><h3 style="margin:0 0 6px">Проверка аккаунта</h3><p style="margin:0">Честно: логин и пароль от игры сюда вводить не надо и небезопасно. Аккаунт проверяй только в самой игре или на официальном сайте NetEase — у нас можно без входа изучить героев, статы, лес и потренировать драфт.</p></div>
+    <a class="btn ghost" href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase →</a>
+  </div>
+</section>
+
+<section class="block wrap">
+  <h2 class="title rv">Популярные шикигами</h2>
+  <p class="sub rv">Базовые статы 1 уровня — из справочника Shikigami Index. Полные статы 1→18 и умения каждого героя — в каталоге по клику на карточку.</p>
+  <div class="grid g3" id="preview"></div>
+</section>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <div class="cols">
+    <div><b style="color:#fff">Heian Trainer</b><br>Фанатский тренировочный сайт по Onmyoji Arena. Неофициальный проект: не аффилирован с NetEase. Названия и вселенная — собственность их владельцев.</div>
+    <div><b style="color:#fff">Разделы</b><br><a href="shikigami.html">Шикигами</a> · <a href="map.html">Карта</a> · <a href="jungle.html">Лес и боссы</a> · <a href="items.html">Предметы</a> · <a href="planner.html">Тактика</a><a href="draft.html">Драфт</a></div>
+    <div><b style="color:#fff">Источники данных</b><br>
+      <a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase (US)</a><br>
+      <a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index — ростер (142), карта и предметы</a><br>
+      <a href="https://onmyojiarena.fandom.com/wiki/List_of_Shikigami" target="_blank" rel="noopener">OnmyojiArena Wiki (Fandom)</a>
+    </div>
+  </div>
+  <p class="mt note">Статы, умения, таймеры и цены предметов — по фанатскому справочнику Shikigami Index, сверяй с текущим патчем в игре.</p>
+</div></footer>
+
+<script src="assets/data.js?v=10"></script>
+<script src="assets/logo.js?v=10"></script>
+<script src="assets/common.js?v=10"></script>
+<script src="assets/portraits.js?v=10"></script>
+<script src="assets/stats.js?v=10"></script>
+<script src="assets/home.js?v=10"></script>
+</body>
+</html>

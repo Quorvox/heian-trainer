@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Драфт пик-бан — Heian Trainer (Onmyoji Arena)</title>
+<meta name="description" content="Драфт Onmyoji Arena как в игре: по очереди баны и пики шикигами, таймер хода, две команды, пул героев с портретами.">
+<link rel="stylesheet" href="assets/style.css?v=10">
+</head>
+<body>
+<header class="header"><div class="wrap header-in">
+  <a class="logo" href="index.html"><span class="seal">陰陽</span><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-label="Открыть меню">☰</button>
+  <nav class="nav">
+    <a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section class="block">
+  <span class="eyebrow">Pick / Ban</span>
+  <h1 class="title" style="font-size:clamp(32px,5vw,48px);margin-top:14px">Драфт как в игре</h1>
+  <p class="sub">По очереди: сначала три бана каждой команды, потом пики змейкой. У каждого хода 30 секунд — вышел таймер, бан пропускается, а пик берётся случайный. Кликай героя из пула ниже, когда ход твоей команды.</p>
+
+  <div class="toolbar">
+    <button class="btn" id="startDraft">Начать драфт</button>
+    <button class="btn ghost" id="randomDraft" title="Случайный драфт" aria-label="Случайный драфт" style="font-size:19px;padding:10px 16px">🎲</button>
+    <button class="btn ghost" id="clearDraft">Сбросить</button>
+  </div>
+
+  <div class="draft-arena-v rv">
+    <div id="draftRed"></div>
+    <div class="card draft-center-h">
+      <span class="note" id="draftPhaseText" style="letter-spacing:.14em">ГОТОВО К ДРАФТУ</span>
+      <span class="draft-timer-big" id="draftTimerText">30</span>
+      <span class="draft-team-name" id="draftTurnText">Нажми «Начать драфт»</span>
+      <span class="meter" style="flex:1;margin:0;min-width:170px"><i id="draftTimerBar" style="width:0%"></i></span>
+      <span class="note" id="draftHint">Баны идут по очереди: синие, красные, синие… Потом пики змейкой.</span>
+    </div>
+    <div id="draftBlue"></div>
+  </div>
+
+  <div class="card rv mt" id="cmpBars"></div>
+
+  <h2 class="title" style="margin-top:40px">Пул героев</h2>
+  <p class="sub">Клик по карточке — выбрать этого шикигами на текущий ход (бан или пик).</p>
+  <div class="toolbar">
+    <input type="search" id="poolSearch" placeholder="Поиск героя в пуле…" aria-label="Поиск в пуле героев">
+    <span class="note" id="poolCount"></span>
+  </div>
+  <div class="toolbar" id="poolLaneChips"></div>
+  <div class="toolbar" id="poolRoleChips"></div>
+  <div class="draft-pool-grid rv" id="draftPool"></div>
+  <p class="note mt">Драфт автоматически сохраняется в браузере. Баланс команд считается по реальным базовым статам с Shikigami Index.</p>
+</section>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <div class="cols">
+    <div><b style="color:#fff">Heian Trainer</b><br>Фанатский тренировочный сайт по Onmyoji Arena. Не аффилирован с NetEase.</div>
+    <div><b style="color:#fff">Разделы</b><br><a href="shikigami.html">Шикигами</a> · <a href="map.html">Карта</a> · <a href="jungle.html">Лес и боссы</a> · <a href="items.html">Предметы</a> · <a href="planner.html">Тактика</a></div>
+    <div><b style="color:#fff">Источники</b><br><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index</a><br><a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase</a></div>
+  </div>
+</div></footer>
+
+<script src="assets/data.js?v=10"></script>
+<script src="assets/logo.js?v=10"></script>
+<script src="assets/common.js?v=10"></script>
+<script src="assets/portraits.js?v=10"></script>
+<script src="assets/stats.js?v=10"></script>
+<script src="assets/lane-icons.js?v=10"></script>
+<script src="assets/draft.js?v=10"></script>
+</body>
+</html>

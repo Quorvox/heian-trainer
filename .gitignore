@@ -1,0 +1,6 @@
+dist/
+build/
+HeianTrainer.exe
+*.spec
+__pycache__/
+launcher.py

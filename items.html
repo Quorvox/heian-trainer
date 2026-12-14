@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Предметы — Heian Trainer (Onmyoji Arena)</title>
+<meta name="description" content="Предметы Onmyoji Arena: оружие, магия, защита и лесные ветки с ценами, статами и пассивами.">
+<link rel="stylesheet" href="assets/style.css?v=10">
+</head>
+<body>
+<header class="header"><div class="wrap header-in">
+  <a class="logo" href="index.html"><span class="seal">陰陽</span><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-label="Открыть меню">☰</button>
+  <nav class="nav">
+    <a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section class="block">
+  <span class="eyebrow">Магазин</span>
+  <h1 class="title" style="font-size:clamp(32px,5vw,48px);margin-top:14px">Предметы: цены, статы, пассивы</h1>
+  <p class="sub">Ядро каталога по справочнику Shikigami Index (там полный магазин — 163 предмета). Здесь — база, популярные продвинутые сборки по типам и вся лесная ветка с Hunting Knife и тремя ножами Subdue.</p>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Поиск предмета…" aria-label="Поиск предмета">
+    <select id="sort" aria-label="Сортировка предметов">
+      <option value="name">По имени</option>
+      <option value="cheap">Сначала дешевле</option>
+      <option value="exp">Сначала дороже</option>
+    </select>
+    <span class="note" id="count"></span>
+  </div>
+  <div class="toolbar" id="typeChips" aria-label="Фильтр по типу предмета"></div>
+
+  <div class="grid g3" id="grid"></div>
+
+  <article class="card mt">
+    <h3>Как читать лесную ветку</h3>
+    <p>Hunting Knife (300) — старт лесника: бонусный урон по монстрам, доп. опыт и реген, а в первые минуты — защита от того, чтобы линия крала твоё золото/опыт. Дальше три промежуточных копья за 1 650 под твой тип урона: AD — Blank Lance, танк — Fire King Lance, маг — Imperial Lance, скорость атаки — Unholy Halberd. После 10 убитых монстров нож Subdue улучшается сам: Ice — чистый урон и кража скорости, Earth/Collapsed — лечение и снижение урона, Righteous/Demonic — лечение-даун и чистый урон по времени.</p>
+    <p class="note">Полный магазин со всеми 163 предметами, рецептами сборки и «подходит для скольких шикигами»: <a href="https://onmyojiarena.co.in/items/" target="_blank" rel="noopener">Shikigami Index — предметы</a>.</p>
+  </article>
+</section>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <div class="cols">
+    <div><b style="color:#fff">Heian Trainer</b><br>Фанатский тренировочный сайт по Onmyoji Arena. Не аффилирован с NetEase.</div>
+    <div><b style="color:#fff">Разделы</b><br><a href="shikigami.html">Шикигами</a> · <a href="map.html">Карта</a> · <a href="jungle.html">Лес и боссы</a> · <a href="planner.html">Тактика</a><a href="draft.html">Драфт</a></div>
+    <div><b style="color:#fff">Источники</b><br><a href="https://onmyojiarena.co.in/items/" target="_blank" rel="noopener">Shikigami Index — предметы</a><br><a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase</a></div>
+  </div>
+</div></footer>
+
+<script src="assets/data.js?v=10"></script>
+<script src="assets/logo.js?v=10"></script>
+<script src="assets/common.js?v=10"></script>
+<script src="assets/item-icons.js"></script>
+<script src="assets/items.js?v=10"></script>
+</body>
+</html>

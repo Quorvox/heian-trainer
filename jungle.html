@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лес и боссы — Heian Trainer (Onmyoji Arena)</title>
+<meta name="description" content="Лес Onmyoji Arena: Kraken, Nen, Serpent Priestess (Orochi), Sougenbi, Namazu, Shinkiro, Кирины, Parasite и прочие лагеря с таймерами спавна и респауна.">
+<link rel="stylesheet" href="assets/style.css?v=10">
+</head>
+<body>
+<header class="header"><div class="wrap header-in">
+  <a class="logo" href="index.html"><span class="seal">陰陽</span><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-label="Открыть меню">☰</button>
+  <nav class="nav">
+    <a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section class="block">
+  <span class="eyebrow">Jungle guide</span>
+  <h1 class="title" style="font-size:clamp(32px,5vw,48px);margin-top:14px">Лес, питы и боссы по таймерам</h1>
+  <p class="sub">Главные часы лесника: лагеря в 00:30, Kraken в 04:00, Serpent Priestess в 10:00 и Nen в 18:00. Ниже — что даёт каждый лагерь и босс по справочнику Shikigami Index; комьюнити-нюансы честно помечены.</p>
+
+  <h2 class="title" style="font-size:28px">Боссы — два пита на карте</h2>
+  <div class="grid g2 mt mb" id="bosses"></div>
+
+  <h2 class="title" style="font-size:28px;margin-top:36px">Лагеря леса</h2>
+  <p class="sub">У Киринов, Umbrella и Large Nurikabe первый спавн в 00:30, респаун 2:00, а в 08:00 лагеря меняются на новые варианты. Parasite живёт только в раннем окне: 04:00–09:50.</p>
+  <div class="grid g3" id="camps"></div>
+
+  <div class="grid g2" style="margin-top:36px">
+    <article class="card">
+      <h3>Чек-лист перед боссом</h3>
+      <p>Отмечай пункты перед каждым Kraken / Serpent Priestess / Nen. Сайт запомнит отметки в этом браузере.</p>
+      <div id="checklist">
+        <label class="drill mt"><input type="checkbox" class="chk"><span><b>Вижн в реке и у пита</b> — саппорт или лесник уже стоят так, что вход врага виден.</span></label>
+        <label class="drill mt"><input type="checkbox" class="chk"><span><b>Приоритет линий</b> — мид и боковая линия стягиваются к питу раньше врага.</span></label>
+        <label class="drill mt"><input type="checkbox" class="chk"><span><b>Subdue готов</b> — лесной предмет собран, добивание босса не отдадим смайту врага.</span></label>
+        <label class="drill mt"><input type="checkbox" class="chk"><span><b>HP и мана полные</b> — Parasite/лагеря рядом добраны, база не требуется.</span></label>
+        <label class="drill mt"><input type="checkbox" class="chk"><span><b>План после босса</b> — заранее решили, какую линию пушим и куда идём следующим.</span></label>
+      </div>
+      <p class="note mt" id="chkStatus"></p>
+    </article>
+    <article class="card">
+      <h3>Лайна таймеров лесника</h3>
+      <div id="timeline2"></div>
+      <p class="note mt">Живые часы матча с кнопками «Убит» — на <a href="index.html#timers">главной</a>. Точки лагерей — на <a href="map.html">интерактивной карте</a>.</p>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer class="footer"><div class="wrap">
+  <div class="cols">
+    <div><b style="color:#fff">Heian Trainer</b><br>Фанатский тренировочный сайт по Onmyoji Arena. Не аффилирован с NetEase.</div>
+    <div><b style="color:#fff">Разделы</b><br><a href="shikigami.html">Шикигами</a> · <a href="map.html">Карта</a> · <a href="items.html">Предметы</a> · <a href="planner.html">Тактика</a><a href="draft.html">Драфт</a></div>
+    <div><b style="color:#fff">Источники</b><br><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Shikigami Index — карта и таймеры</a><br><a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase</a></div>
+  </div>
+</div></footer>
+
+<script src="assets/data.js?v=10"></script>
+<script src="assets/logo.js?v=10"></script>
+<script src="assets/common.js?v=10"></script>
+<script src="assets/mob-icons.js"></script>
+<script src="assets/boss-banners.js?v=15"></script>
+<script src="assets/jungle.js?v=10"></script>
+</body>
+</html>
