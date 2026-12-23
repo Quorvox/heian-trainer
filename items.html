@@ -5,22 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Предметы — Heian Trainer (Onmyoji Arena)</title>
 <meta name="description" content="Предметы Onmyoji Arena: оружие, магия, защита и лесные ветки с ценами, статами и пассивами.">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/theme.css?v=26">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1523">
 </head>
 <body>
 <header class="header"><div class="wrap header-in">
-  <a class="logo" href="index.html"><span class="seal">陰陽</span><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
-  <button class="burger" aria-label="Открыть меню">☰</button>
-  <nav class="nav">
-    <a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a>
-  </nav>
+  <a class="logo" href="index.html"><img src="assets/mark.svg" width="48" height="48" alt=""><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+  <nav class="nav" id="menu" aria-label="Основное меню"><a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a><a href="opl.html">OPL</a><a href="training.html">Тренировки</a></nav>
 </div></header>
 
 <main class="wrap">
 <section class="block">
   <span class="eyebrow">Магазин</span>
-  <h1 class="title" style="font-size:clamp(32px,5vw,48px);margin-top:14px">Предметы: цены, статы, пассивы</h1>
-  <p class="sub">Ядро каталога по справочнику Shikigami Index (там полный магазин — 163 предмета). Здесь — база, популярные продвинутые сборки по типам и вся лесная ветка с Hunting Knife и тремя ножами Subdue.</p>
+  <h1 class="title" style="font-size:clamp(32px,5vw,48px);margin-top:14px">Предметы</h1>
+  <p class="sub">Сравни цены, характеристики и пассивные эффекты 38 предметов. В лесной ветке есть Hunting Knife и три варианта Subdue.</p>
 
   <div class="toolbar">
     <input type="search" id="q" placeholder="Поиск предмета…" aria-label="Поиск предмета">
@@ -43,18 +44,15 @@
 </section>
 </main>
 
-<footer class="footer"><div class="wrap">
-  <div class="cols">
-    <div><b style="color:#fff">Heian Trainer</b><br>Фанатский тренировочный сайт по Onmyoji Arena. Не аффилирован с NetEase.</div>
-    <div><b style="color:#fff">Разделы</b><br><a href="shikigami.html">Шикигами</a> · <a href="map.html">Карта</a> · <a href="jungle.html">Лес и боссы</a> · <a href="planner.html">Тактика</a><a href="draft.html">Драфт</a></div>
-    <div><b style="color:#fff">Источники</b><br><a href="https://onmyojiarena.co.in/items/" target="_blank" rel="noopener">Shikigami Index — предметы</a><br><a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase</a></div>
-  </div>
+<footer class="footer"><div class="wrap site-end">
+ <div><b>Heian Trainer</b><br>Фан-проект по Onmyoji Arena. Права на игру и иллюстрации принадлежат их владельцам.</div>
+ <div><a href="https://www.onmyojiarena.us/ssl/" target="_blank" rel="noopener">NetEase</a><a href="https://moba.163.com/ssl/" target="_blank" rel="noopener">NetEase CN</a><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index</a><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Карта и тайминги</a></div>
 </div></footer>
 
-<script src="assets/data.js?v=10"></script>
-<script src="assets/logo.js?v=10"></script>
-<script src="assets/common.js?v=10"></script>
-<script src="assets/item-icons.js"></script>
-<script src="assets/items.js?v=10"></script>
+<script src="assets/data.js?v=26"></script>
+
+<script src="assets/common.js?v=26"></script>
+<script src="assets/item-icons.js?v=26"></script>
+<script src="assets/items.js?v=26"></script>
 </body>
 </html>

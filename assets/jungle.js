@@ -1,44 +1,49 @@
 (function(){
   "use strict";
-  OA_el("bosses").innerHTML = OA.BOSSES.map(function(b){
-    var bIcon = (window.OA_BOSS_BANNERS || {})[b.id] || (window.OA_MOB_ICONS || {})[b.id] || (window.OA_MOB_ICONS || {}).kraken;
-    return '<article class="card rv" style="border-top:5px solid var(--pink)">'+
-      (bIcon ? '<img class="mob-banner" src="'+bIcon+'" alt="'+OA_esc(b.name)+'">' : '')+
-      '<span class="tag pink">'+OA_esc(b.sub)+'</span><h3 style="font-size:26px;margin-top:10px">'+OA_esc(b.name)+'</h3>'+
-      '<div class="kv"><span>Первый спавн</span><b>'+OA_esc(b.first)+'</b></div>'+
-      '<div class="kv"><span>Респаун</span><b>'+OA_esc(b.respawn)+'</b></div>'+
-      (b.extra ? '<div class="kv"><span>Окно жизни</span><b>'+OA_esc(b.extra)+'</b></div>' : "")+
-      '<div class="kv"><span>Здоровье босса</span><b>'+OA_esc(b.hp)+'</b></div>'+
-      '<p class="mt">'+b.fx.map(function(x){return "• "+OA_esc(x);}).join("<br>")+'</p>'+
-      '<p><b>Как играть:</b> '+OA_esc(b.tip)+'</p>'+
-      '<a class="btn small ghost" href="map.html">Точка на карте →</a> <a class="btn small ghost" href="planner.html">План на доске →</a></article>';
+  const $=OA_el,pts=OA.field;
+  const camps=pts.filter(p=>p.k==="Jungle");
+  const names=[...new Set(camps.map(p=>p.n))];
+  const bosses=pts.filter(p=>p.k==="Bosses").flatMap(p=>p.entities.map((e,j)=>({e,j,p}))).sort((a,b)=>a.e.first-b.e.first);
+  $("bosses").innerHTML=bosses.map(({e,p,j})=>{
+    const pit=OA_GALLERY[p.n.includes("Kraken")?4:3].s;
+    return `<article class="boss" id="${e.name}"><div class="boss-image boss-pit" style="background-image:linear-gradient(#0b152542,#071529bc),url('${pit}')"><img src="${OA.mobImage(p,e)}" alt=""><span>${OA_fmt(e.first)}</span></div>
+      <div class="boss-copy"><h2>${e.name}</h2><p>Возврат через ${OA_fmt(e.respawn)}${e.end?`<br>Уходит в ${OA_fmt(e.end)}`:""}</p>
+      <details><summary>Эффекты и параметры</summary>${OA.entityFacts(e)}</details><a href="map.html?point=${pts.indexOf(p)}${j?"#late":""}">Показать на карте ↗</a></div></article>`;
   }).join("");
-
-  OA_el("camps").innerHTML = OA.CAMPS.map(function(c){
-    var cIcon = (window.OA_MOB_ICONS || {})[c.n];
-    return '<article class="card rv">' +
-      '<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">' + (cIcon ? '<img src="'+cIcon+'" alt="'+OA_esc(c.n)+'" style="width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);flex:none;background:#0d0d0f">' : '') +
-      '<div><span class="tag teal">'+OA_esc(c.side)+'</span><h3 style="margin:4px 0 0">'+OA_esc(c.n)+'</h3></div></div>'+
-      '<div class="kv"><span>Точка</span><b>'+OA_esc(c.pt)+'</b></div>'+
-      '<div class="kv"><span>Появление</span><b>'+OA_esc(c.when)+'</b></div>'+
-      '<div class="kv"><span>HP</span><b>'+OA_esc(c.hp)+'</b></div>'+
-      '<p class="mt">'+OA_esc(c.fx)+'</p></article>';
-  }).join("");
-
-  OA_el("timeline2").innerHTML = OA.TIMELINE.map(function(e){
-    return '<div class="kv"><span><b style="color:var(--gold)">'+e.t+'</b> — '+OA_esc(e.label)+'</span></div>';
-  }).join("");
-
-  var KEY = "oa_jungle_checklist_v1", boxes = Array.prototype.slice.call(document.querySelectorAll(".chk"));
-  try {
-    var saved = JSON.parse(localStorage.getItem(KEY) || "[]");
-    boxes.forEach(function(b,i){ b.checked = !!saved[i]; });
-  } catch(e){}
-  function upd(){
-    var done = boxes.filter(function(b){return b.checked;}).length;
-    OA_el("chkStatus").textContent = "Готово к боссу: "+done+" из "+boxes.length+(done===boxes.length ? " — можно начинать драку за пит!" : "");
-    try { localStorage.setItem(KEY, JSON.stringify(boxes.map(function(b){return b.checked;}))); } catch(e){}
+  function show(n){
+    const choices=camps.filter(p=>p.n===n);
+    const variants=choices.filter((p,i)=>choices.findIndex(x=>x.entities[0].first===p.entities[0].first)===i);
+    $("camps").innerHTML=names.map((name,i)=>{
+      const p=camps.find(x=>x.n===name);
+      return `<button aria-pressed="${name===n}" data-camp="${i}"><img src="${OA.mobImage(p)}" alt="">${name}</button>`;
+    }).join("");
+    $("campInfo").innerHTML=`<h3>${n}</h3>`+variants.map(p=>{
+      const e=p.entities[0];
+      return `${OA.entityFacts(e)}<div class="camp-links">${choices.filter(x=>x.entities[0].first===e.first).map((x,i)=>`<a class="btn ghost small" href="map.html?point=${pts.indexOf(x)}">${x.side?OA.sideName(x):"Точка "+(i+1)} ↗</a>`).join("")}</div>`;
+    }).join("");
   }
-  boxes.forEach(function(b){ b.addEventListener("change", upd); });
-  upd();
+  $("camps").onclick=e=>{
+    const b=e.target.closest("[data-camp]");if(!b)return;
+    const name=names[+b.dataset.camp];
+    show(name);
+    history.replaceState(null,"","#"+encodeURIComponent(name));
+    if(innerWidth<780)$("campInfo").scrollIntoView({block:"nearest"});
+  };
+  const entry=names.find(n=>location.hash==="#"+encodeURIComponent(n));
+  show(entry||names[0]);
+  if(entry)$("campInfo").scrollIntoView({block:"center"});
+  const tasks=["Видны подходы к яме","Союзники успевают с линий","Subdue готов к добиванию","Команде хватает здоровья и маны","Выбрана линия для атаки после босса"];
+  const key="oa_jungle_checklist_v1";
+  let saved=[];
+  try{const items=JSON.parse(localStorage.getItem(key));if(Array.isArray(items))saved=items;}catch{}
+  $("checklist").innerHTML=tasks.map((v,i)=>`<label class="drill"><input class="chk" type="checkbox" ${saved[i]?"checked":""}>${v}</label>`).join("");
+  const boxes=[...document.querySelectorAll(".chk")];
+  function update(){
+    const flags=boxes.map(b=>b.checked);
+    $("chkStatus").textContent=`Готово ${flags.filter(Boolean).length} из ${tasks.length}`;
+    try{localStorage.setItem(key,JSON.stringify(flags));}catch{}
+  }
+  $("checklist").onchange=update;
+  $("clearChecks").onclick=()=>{boxes.forEach(b=>b.checked=false);update();};
+  update();
 })();

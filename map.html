@@ -1,80 +1,54 @@
 <!doctype html>
-<html lang="ru">
-<head>
+<html lang="ru"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Карта 5v5 — Heian Trainer (Onmyoji Arena)</title>
-<meta name="description" content="Интерактивная карта Onmyoji Arena: базы, башни, река, питы Kraken/Nen и Serpent Priestess, все лагеря леса.">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<title>Карта — Heian Trainer · Onmyoji Arena</title>
+<meta name="description" content="Карта в Heian Trainer. Шикигами, драфт, тренировки и карта Onmyoji Arena на русском языке.">
+<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/theme.css?v=26">
+<link rel="stylesheet" href="assets/map.css?v=26">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1523">
 </head>
 <body>
 <header class="header"><div class="wrap header-in">
-  <a class="logo" href="index.html"><span class="seal">陰陽</span><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
-  <button class="burger" aria-label="Открыть меню">☰</button>
-  <nav class="nav">
-    <a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a>
-  </nav>
+  <a class="logo" href="index.html"><img src="assets/mark.svg" width="48" height="48" alt=""><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+  <nav class="nav" id="menu" aria-label="Основное меню"><a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a><a href="opl.html">OPL</a><a href="training.html">Тренировки</a></nav>
 </div></header>
-
-<main class="wrap">
-<section class="block">
-  <span class="eyebrow">Поле боя 5v5</span>
-  <h1 class="title" style="font-size:clamp(32px,5vw,48px);margin-top:14px">Карта: кликай точки — читай таймеры</h1>
-  <p class="sub">Схема нарисована нами по координатам точек из справочника Shikigami Index (не скриншот игры). База 1 — левый верхний угол, База 2 — правый нижний. Река идёт по диагонали NW–SE и делит карту на две половины леса. В мобильной версии список точек — под картой.</p>
-
-  <div class="toolbar" id="filters" role="group" aria-label="Фильтр точек карты">
-    <button class="chip on" data-f="All">Все точки</button>
-    <button class="chip" data-f="Bosses">Боссы</button>
-    <button class="chip" data-f="Jungle">Лес</button>
-    <button class="chip" data-f="Turrets">Башни</button>
-    <button class="chip" data-f="Bases">Базы</button>
-  </div>
-
-  <div class="toolbar">
-    <button class="btn small ghost" id="mapZoomIn">+ Приблизить карту</button>
-    <button class="btn small ghost" id="mapZoomOut">− Отдалить</button>
-    <button class="btn small ghost" id="mapZoomReset">Вся карта</button>
-    <span class="note">Или крути колёсико мыши прямо по карте.</span>
-  </div>
-  <div class="map-layout">
-    <div class="map-box rv">
-      <svg id="mapSvg" viewBox="0 0 1000 1000" role="img" aria-label="Схема карты 5v5: базы, линии, река, питы боссов и лагеря леса"></svg>
-      <div class="legend">
-        <span><i class="dot" style="background:#ff5d8f"></i>Боссы</span>
-        <span><i class="dot" style="background:#3fd4c0"></i>Лес</span>
-        <span><i class="dot" style="background:#4da3ff"></i>Башни базы 1</span>
-        <span><i class="dot" style="background:#ff6b6b"></i>Башни базы 2</span>
-        <span><i class="dot" style="background:#d9b26a"></i>Общие точки</span>
+<main class="wrap field">
+  <div class="page-heading"><h1>Карта Хэйан-кё</h1><a class="btn ghost small" href="planner.html">Тактическая доска</a></div>
+  <div id="layers" aria-label="Слои карты"></div>
+  <div class="battle">
+    <div>
+      <div class="arena">
+        <svg id="mapSvg" viewBox="0 0 1000 1000" role="group" aria-label="Интерактивная карта 5 на 5"></svg>
+        <div class="zoom"><button id="plus" aria-label="Приблизить">+</button><button id="minus" aria-label="Отдалить">−</button><button id="fit" aria-label="Вся карта">1×</button></div>
+        <span class="location" id="location"></span>
       </div>
+      <div class="route-select"><select id="route" aria-label="Учебный маршрут"><option value="">Без маршрута</option><option value="1">Маршрут к Kraken</option><option value="2">Маршрут к Sougenbi</option></select><select id="side" aria-label="Сторона маршрута"><option value="1">Синяя сторона</option><option value="2">Красная сторона</option></select></div>
+      <div id="pathSteps"></div>
     </div>
-    <aside class="card info-panel rv" id="info" aria-live="polite"></aside>
+    <div class="map-guide">
+      <aside class="card" id="info" aria-live="polite"></aside>
+      <section class="card point-search"><input type="search" placeholder="Поиск по карте" aria-label="Поиск по карте" id="pointQ"><div id="pointList"></div></section>
+    </div>
   </div>
-
-  <h2 class="title" style="margin-top:44px">Все точки списком</h2>
-  <p class="sub">Удобно на телефоне и для тех, кто не любит тыкать в мелкие маркеры. Нажми строку — карточка сверху обновится.</p>
-  <div class="card rv" id="pointList" style="overflow-x:auto"></div>
-  <h2 class="title" style="margin-top:44px">Виды поля боя</h2>
-  <p class="sub">Те же места с других ракурсов — как на справочнике Shikigami Index. Кликни картинку, чтобы раскрыть на весь экран.</p>
-  <div class="grid g3" id="gallery"></div>
-  <p class="note mt">Источник координат и таймеров: <a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Shikigami Index — карта 5v5</a>. Схема не в масштабе, позиции зеркальны друг другу.</p>
-</section>
+  <div class="page-heading"><h2 class="title">Виды арены</h2></div>
+  <div id="gallery"></div>
+  <dialog id="photo"><button aria-label="Закрыть фото">×</button><img id="photoImage" alt=""></dialog>
 </main>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-label="Картинка на весь экран"><img id="lightboxImg" src="" alt=""></div>
-<footer class="footer"><div class="wrap">
-  <div class="cols">
-    <div><b style="color:#fff">Heian Trainer</b><br>Фанатский тренировочный сайт по Onmyoji Arena. Не аффилирован с NetEase.</div>
-    <div><b style="color:#fff">Разделы</b><br><a href="shikigami.html">Шикигами</a> · <a href="jungle.html">Лес и боссы</a> · <a href="items.html">Предметы</a> · <a href="planner.html">Тактика</a><a href="draft.html">Драфт</a></div>
-    <div><b style="color:#fff">Источники</b><br><a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase</a><br><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Shikigami Index — карта</a></div>
-  </div>
+<footer class="footer"><div class="wrap site-end">
+ <div><b>Heian Trainer</b><br>Фан-проект по Onmyoji Arena. Права на игру и иллюстрации принадлежат их владельцам.</div>
+ <div><a href="https://www.onmyojiarena.us/ssl/" target="_blank" rel="noopener">NetEase</a><a href="https://moba.163.com/ssl/" target="_blank" rel="noopener">NetEase CN</a><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index</a><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Карта и тайминги</a></div>
 </div></footer>
-
-<script src="assets/data.js?v=10"></script>
-<script src="assets/realmap.js?v=10"></script>
-<script src="assets/logo.js?v=10"></script>
-<script src="assets/common.js?v=10"></script>
-<script src="assets/mob-icons.js"></script>
-<script src="assets/gallery.js?v=10"></script>
-<script src="assets/map.js?v=10"></script>
-</body>
-</html>
+<script src="assets/data.js?v=26"></script>
+<script src="assets/common.js?v=26"></script>
+<script src="assets/realmap.js?v=26"></script>
+<script src="assets/mob-icons.js?v=26"></script>
+<script src="assets/gallery.js?v=26"></script>
+<script src="assets/field.js?v=26"></script>
+<script src="assets/field-ui.js?v=26"></script>
+<script src="assets/map.js?v=26"></script>
+</body></html>

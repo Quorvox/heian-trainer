@@ -1,0 +1,56 @@
+.practice{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start;max-width:1160px;margin:auto}
+.school .page-heading{max-width:1160px;margin-inline:auto}
+#modules{display:grid;gap:8px}
+#modules button,.answers button{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:14px 18px;font-size:17px;color:var(--text);text-align:left}
+#modules button span{font:500 24px var(--serif);color:var(--gold)}
+#modules small{display:block;color:var(--muted);margin-top:5px}
+#modules button:hover,.answers button:hover:not(:disabled){background:var(--card2)}
+#modules button[aria-pressed=true]{background:#342d28;border-color:#e4b66aab}
+.weekly{margin-top:16px}.weekly h2{margin:0 0 8px;font:600 24px var(--serif)}
+#totals{font-size:15px;color:var(--muted)}
+#days{display:flex;justify-content:space-between;margin:16px 0}
+#days span{text-align:center;border-radius:6px;padding:5px 7px;background:#0d1625;color:var(--muted);font-size:13px}
+#days .done{background:#1b4545;color:var(--teal)}
+.weekly #storage{margin:0}
+.exercise{min-width:0;background:#121e2f;border:1px solid #33425a;border-radius:16px;padding:24px;text-align:center;scroll-margin-top:12px}
+#round,.actions,.settings{display:flex;justify-content:space-between;align-items:center;gap:16px}
+#round{color:var(--gold);font-size:15px;font-variant-numeric:tabular-nums}
+#round progress{flex:1;min-width:0;height:7px;accent-color:var(--gold)}
+#task{padding-top:20px}
+.guess{position:relative;height:270px;overflow:hidden;border-radius:10px;background:linear-gradient(90deg,#0d182a70,#0d182a25,#0d182a90),url(hills.svg) 68% 32%/cover}
+.guess img{height:470px;width:275px;object-fit:cover;object-position:top}
+.quiz-mob{width:128px;border-radius:50%;border:2px solid var(--gold);margin:30px 0}
+#task h2{font:600 clamp(24px,3vw,32px)/1.2 var(--serif);margin:20px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answers button{min-width:0;justify-content:center;text-align:center;background:#1e3049;padding:16px 10px}
+#feedback{margin:14px 0;min-height:26px;font-size:15px;color:var(--muted)}
+#feedback .yes{color:var(--teal)}#feedback .no{color:var(--red)}
+#task button.yes{background:#1d6259;color:white;border-color:var(--teal)}
+#task button.no{background:#783648;color:white;border-color:var(--red)}
+.settings{justify-content:center;flex-wrap:wrap}
+.practice-map{position:relative;margin:auto;width:min(100%,520px);overflow:hidden;border-radius:12px}
+.practice-map img,.practice-map svg{display:block;width:100%;aspect-ratio:1}
+.practice-map svg{position:absolute;inset:0}
+.practice-map button{position:absolute;border-radius:50%;background:#102039;color:white;border:2px solid #ffe4a8;font-weight:650;font-size:16px;box-shadow:0 3px 8px #0009;transform:translate(-50%,-50%);width:clamp(23px,6.6%,36px);aspect-ratio:1;padding:0}
+.practice-map button.passed{border-color:var(--teal)}
+.practice-map button.yes{outline:3px solid white;outline-offset:1px}
+.result,.reaction{padding:60px 0}
+.reaction p,.result div{color:var(--muted)}
+.result strong,.reaction strong{font:600 46px var(--serif);color:var(--gold)}
+.health{border-radius:10px;height:26px;margin:12px 0 32px;background:#090f1a;overflow:hidden;position:relative}
+.health:after{content:"";position:absolute;inset:0 auto 0 20%;border-left:3px solid white}
+#healthBar{height:100%;background:#ce6572}
+#healthBar.window-open{background:var(--teal)}
+#hit{min-width:160px}
+@media(max-width:940px){.practice{grid-template-columns:242px minmax(0,1fr);gap:12px}#modules button,.weekly{padding:12px}#days span{padding:4px 5px}}
+@media(max-width:760px){
+ .practice,.practice>div{display:contents}.school{display:flex;flex-direction:column}.school .page-heading{width:100%}
+ #modules{grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+ #modules button{padding:11px 4px;justify-content:center;text-align:center;font-size:13px;grid-column:span 2}
+ #modules button:nth-child(-n+2){grid-column:span 3}
+ #modules small,#modules span{display:none}.weekly{order:5}
+ .exercise{padding:14px}.guess{height:210px}.guess img{height:380px;width:210px}
+ .answers button{font-size:15px;padding:12px 6px}.settings{gap:6px}.settings select{font-size:14px;padding:8px}
+ .practice-map button{font-size:12px}.actions .btn{font-size:14px;padding:12px}
+ #round{gap:10px}
+}

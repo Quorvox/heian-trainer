@@ -1,114 +1,121 @@
 (function(){
   "use strict";
-  var state = {role:"All", lane:"All", rarity:"All", q:"", sort:"name"};
-  function chips(elId, values, key){
-    var el = OA_el(elId);
-    el.innerHTML = values.map(function(v){
-      var on = state[key]===v ? " on" : "";
-      return '<button class="chip'+on+'" data-k="'+key+'" data-v="'+OA_esc(v)+'">'+OA_esc(v==="All"?"Все":v)+'</button>';
-    }).join("");
-    el.querySelectorAll("button").forEach(function(b){
-      b.addEventListener("click", function(){ state[key]=b.getAttribute("data-v"); renderChips(); render(); });
-    });
-  }
-  function renderChips(){
-    chips("roleChips", ["All"].concat(OA.ROLES), "role");
-    chips("laneChips", ["All"].concat(OA.LANES), "lane");
-    chips("rarityChips", ["All","SSR","SR","R","SP"], "rarity");
-  }
-  function filtered(){
-    var q = state.q.trim().toLowerCase();
-    var list = OA.SHIKIGAMI.filter(function(s){
-      if (state.role!=="All" && s.roles.indexOf(state.role)<0) return false;
-      if (state.lane!=="All" && s.lanes.indexOf(state.lane)<0) return false;
-      if (state.rarity!=="All" && s.rarity!==state.rarity) return false;
-      if (q && s.name.toLowerCase().indexOf(q)<0) return false;
-      return true;
-    });
-    if (state.sort==="name") list.sort(function(a,b){ return a.name.localeCompare(b.name); });
-    else list.sort(function(a,b){ var A=(window.OA_STATS||{})[a.name], B=(window.OA_STATS||{})[b.name]; return ((B&&parseFloat(B[state.sort]))||0) - ((A&&parseFloat(A[state.sort]))||0); });
-    return list;
-  }
-  function meters(r, keys){
-    return keys.map(function(k){
-      var label = OA.RATING_KEYS.filter(function(x){return x[0]===k;})[0][1];
-      return '<div class="mrow"><span>'+label+'</span><div class="meter"><i style="width:'+r[k]+'%"></i></div><b>'+r[k]+'</b></div>';
-    }).join("");
-  }
+  const $=OA_el, esc=OA_esc, modal=$("profile"), heroes=OA.SHIKIGAMI, stats=OA_STATS;
+  const roles={Samurai:"Самурай",Mage:"Маг",Marksman:"Стрелок",Ninja:"Ниндзя",Tank:"Танк",Support:"Поддержка"};
+  const lanes={Top:"Верх",Mid:"Центр",Bottom:"Низ",Jungle:"Лес",Support:"Поддержка"};
+  const symbols={
+    Samurai:"M4 3l4 2 12 15M20 3l-4 2L4 20m0-7 6 6m4 0 6-6",
+    Mage:"m12 2 6 9-6 10-6-10zM3 7l1 9 8 5 8-5 1-9",
+    Marksman:"M4 20 20 4m-6 0h6v6M4 5q15-1 15 15L4 5ZM4 15v5h5",
+    Ninja:"m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3zM12 11v2",
+    Tank:"M12 2 3 6v5q1 7 9 11 8-4 9-11V6ZM12 6v11",
+    Support:"M12 20Q2 14 2 5l7 3 3-5 3 5 7-3q0 9-10 15ZM9 13h6m-3-3v6",
+    All:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
+  };
+  function icon(key){return `<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${symbols[key]}"/></svg>`;}
+  let role="All",level=1,compare="",current,mode="rating";
+  const option=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+  $("lane").innerHTML=option("","Все линии")+OA.LANES.map(l=>option(l,lanes[l])).join("");
+  $("roleChips").innerHTML=["All",...OA.ROLES].map(r=>`<button data-role="${r}" title="${r}">${icon(r)}${roles[r]||"Все"}</button>`).join("");
+  const names=h=>h.lanes.map(k=>lanes[k]).join(" / ");
   function render(){
-    var list = filtered();
-    OA_el("count").textContent = "Показано "+list.length+" из "+OA.SHIKIGAMI.length+" (в источнике 142)";
-    if (!list.length){
-      OA_el("grid").innerHTML = '<div class="card"><h3>Никого не нашлось</h3><p>Сбрось фильтры или измени поиск — например, роль Ninja и линию Jungle.</p></div>';
-      return;
+    document.querySelectorAll("[data-role]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.role===role));
+    const q=$("q").value.toLowerCase().trim(),sort=$("sort").value;
+    const list=heroes.filter(h=>(role==="All"||h.roles.includes(role))&&(!$("lane").value||h.lanes.includes($("lane").value))&&(!$("rarity").value||h.rarity===$("rarity").value)&&[h.name,stats[h.name].jp,...h.roles,...h.roles.map(k=>roles[k])].join(" ").toLowerCase().includes(q));
+    list.sort((a,b)=>{
+      const x=stats[a.name], y=stats[b.name];
+      return (sort==="difficulty"?x.rating[5]-y.rating[5]:y[sort]-x[sort])||a.name.localeCompare(b.name);
+    });
+    $("count").textContent=list.length===heroes.length?list.length:`${list.length} из ${heroes.length}`;
+    $("grid").innerHTML=list.map((h,i)=>{
+      const r=h.roles[0],st=stats[h.name];
+      return `<button class="hero-card ${r}" data-name="${esc(h.name)}" aria-label="${esc(h.name)}, ${roles[r]}, ${names(h)}">
+        <img src="${OA_PORTRAITS[h.name]}" alt="" loading="${i<12?"eager":"lazy"}">
+        <small class="grade ${h.rarity}">${h.rarity}</small>
+        <span class="hero-cap"><b>${esc(h.name)}</b><span>${icon(r)}${roles[r]}</span>
+        <span class="hero-vals"><span>HP <strong>${st.hp1}</strong></span><span>Атака <strong>${st.atk1}</strong></span></span></span>
+      </button>`;
+    }).join("")||'<div class="empty">Никого не нашли. <button id="reset" class="btn small ghost">Сбросить фильтры</button></div>';
+  }
+  const axes=["Урон","Выживание","Контроль","Поддержка","Мобильность","Сложность"];
+  const fields=[["hp","Здоровье","HP"],["atk","Атака","Атака"],["armor","Броня","Броня"],["mr","Маг. защита","Маг. защита"],["mana","Мана","Мана"],["mspeed","Скорость бега","Скорость"]];
+  const value=(st,k)=>Number(k==="mspeed"?st.mspeed:st[k+level]);
+  const fmt=v=>Number.isFinite(v)?String(+v.toFixed(2)):"—";
+  function radar(series){
+    const labels=mode==="rating"?axes:fields.map(r=>r[2]);
+    const max=mode==="rating"?labels.map(()=>5):fields.map(([k])=>Math.max(1,...Object.values(stats).map(s=>value(s,k)||0)));
+    const values=series.map(s=>mode==="rating"?s.rating:fields.map(([k])=>value(s,k)));
+    function xy(i,r){
+      const angle=Math.PI*i/3;
+      return [195+Math.sin(angle)*r,153-Math.cos(angle)*r];
     }
-    OA_el("grid").innerHTML = list.map(function(s, i){
-      var st = (window.OA_STATS || {})[s.name];
-      var portrait = window.OA_PORTRAITS && OA_PORTRAITS[s.name];
-      var banner = portrait ? '<img class="shiki-banner" src="'+portrait+'" alt="'+OA_esc(s.name)+'">' : '<div class="shiki-banner-fallback av-'+s.roles[0]+'">'+OA_esc(OA.initials(s.name))+'</div>';
-      var chips = st ? '<div class="stat-chips"><span class="stat-chip">HP <b>'+st.hp1+'</b></span><span class="stat-chip">Атака <b>'+st.atk1+'</b></span><span class="stat-chip">Броня <b>'+st.armor1+'</b></span><span class="stat-chip">Скорость <b>'+st.mspeed+'</b></span></div>' : '';
-      return '<article class="card shiki-card2 rv in" data-open="'+i+'" title="Открыть подробную информацию">'+ banner +
-        '<div class="shiki-card-body"><h3 style="margin:0 0 6px">'+OA_esc(s.name)+'</h3>' +
-        '<span class="tag gold">'+s.rarity+'</span>'+s.roles.map(function(x){return '<span class="tag">'+OA_esc(x)+'</span>';}).join("")+
-        s.lanes.map(function(x){return '<span class="tag pink">'+OA_esc(x)+'</span>';}).join("")+
-        '<p style="margin-top:10px">'+OA_esc(OA.ROLE_NOTE[s.roles[0]])+'</p>'+ chips +
-        '<span class="btn small ghost mt">Подробнее →</span></div></article>';
+    const poly=(r)=>labels.map((_,i)=>xy(i,typeof r==="number"?r:r[i]).join(",")).join(" ");
+    return `<svg viewBox="0 0 390 306" class="radar" role="img" aria-label="${esc(labels.map((label,i)=>label+" "+values.map(v=>fmt(v[i])).join(" и ")).join(", "))}">
+      <g fill="none" stroke="#435571">${[1,2,3,4,5].map(i=>`<polygon points="${poly(i*21)}"/>`).join("")}
+      ${labels.map((_,i)=>{const [x,y]=xy(i,105);return `<path d="M195 153L${x} ${y}"/>`;}).join("")}</g>
+      ${values.map((vals,j)=>{
+        const rr=vals.map((val,i)=>105*(val||0)/max[i]);
+        return `<g fill="currentColor" color="${j?"#76dccf":"#f3c883"}"><polygon points="${poly(rr)}" fill-opacity=".2" stroke="currentColor" stroke-width="2.5" ${j?'stroke-dasharray="6 3"':""}/>${rr.map((r,i)=>{const [x,y]=xy(i,r);return `<circle cx="${x}" cy="${y}" r="4"/>`;}).join("")}</g>`;
+      }).join("")}
+      ${labels.map((label,i)=>{
+        const [x,y]=xy(i,i%3?159:132);
+        return `<text x="${x}" y="${y-3}" text-anchor="middle" fill="#e1e9f4" font-size="14">${label}</text><text x="${x}" y="${y+15}" text-anchor="middle" font-weight="700" font-size="14" fill="#f3c883">${fmt(values[0][i])}${compare?`<tspan fill="#76dccf"> / ${fmt(values[1][i])}</tspan>`:""}</text>`;
+      }).join("")}</svg>`;
+  }
+  function analyze(){
+    const series=[stats[current.name]];
+    if(compare) series.push(stats[compare]);
+    const row=(name,vals)=>`<tr><th>${name}</th>${vals.map(v=>`<td>${v}</td>`).join("")}</tr>`;
+    $("analysis").innerHTML=`<div class="analysis-title">
+      <div class="segment"><button data-mode="rating" aria-pressed="${mode==="rating"}">Умения</button><button data-mode="stats" aria-pressed="${mode==="stats"}">Статы</button></div>
+      <select aria-label="Сравнить с героем" id="compare">${option("","Сравнить с…")+heroes.filter(h=>h!==current).sort((a,b)=>a.name.localeCompare(b.name)).map(h=>option(h.name,h.name)).join("")}</select></div>
+      <div class="legend"><b>${esc(current.name)}</b>${compare?`<b>${esc(compare)}</b>`:""}</div>
+      <div class="analysis-grid"><div>${radar(series)}<p class="note center">${mode==="rating"?"Оценки NetEase от 1 до 5. Чем выше сложность, тем труднее освоить героя.":`Доля от максимума в каталоге на ${level}-м уровне.`}</p></div>
+      <div class="numbers"><div class="segment">${[1,18].map(l=>`<button data-level="${l}" aria-pressed="${level===l}">${l} уровень</button>`).join("")}</div>
+      <table><tbody>${fields.map(([k,name])=>row(name,series.map(s=>fmt(value(s,k))))).join("")}
+      ${row("Скорость атаки",series.map(s=>level===1?s.aspeed:(s.aspeed18||"—")))}
+      ${row("Прирост за ур.",series.map(s=>s.asGrowth?"+"+s.asGrowth+"%":"—"))}</tbody></table>
+      <p class="note">Без предметов. Прочерк означает, что источник не указал значение.</p></div></div>`;
+    $("compare").value=compare;
+    $("compare").onchange=e=>{compare=e.target.value;analyze();};
+  }
+  function show(h){
+    current=h;compare="";level=1;mode="rating";
+    const n=h.name,st=stats[n];
+    const slot=["Passive","Skill 1","Skill 2","Skill 3","Ultimate"];
+    const skillImg=i=>`<img width="46" height="46" alt="" src="assets/skills/${h.id}-${i}.png">`;
+    const skills=st.skills.map(sk=>{
+      const i=slot.indexOf(sk.k.split(" · ")[0]);
+      const meta=sk.meta.replace("Cooldown","Откат").replace("Mana","Мана").replace("Max level","Макс. ур.");
+      return `<details class="ability"><summary>${skillImg(i)}<span><small>${["Пассивное","Умение 1","Умение 2","Умение 3","Ульта"][i]}${sk.k.includes("Evolved")?" · Усиление":""}</small><b>${esc(sk.title)}</b></span><span class="effects">${sk.fx.join(" · ")}</span></summary>
+        <div>${meta?`<strong>${esc(meta)}</strong>`:""}<p lang="en">${esc(sk.t)}</p></div></details>`;
     }).join("");
-    OA_el("grid").querySelectorAll("[data-open]").forEach(function(b){
-      b.addEventListener("click", function(){ openModal(list[parseInt(b.getAttribute("data-open"),10)]); });
-    });
+    const builds=OA_BUILDS[n].map(b=>`<div class="gear"><b>${esc(b.name)}</b> · ${esc(b.total)} золота<div>${b.items.map(it=>`<span>${OA_ITEM_ICONS[it]?`<img src="${OA_ITEM_ICONS[it]}" width="36" height="36" alt="">`:""}${esc(it)}</span>`).join("")}</div></div>`).join("");
+    $("modalBody").innerHTML=`<section class="bio ${h.roles[0]}"><img class="bio-art" src="${OA_PORTRAITS[n]}" alt="${esc(n)}"><div><span class="grade ${h.rarity}">${h.rarity}</span><h2 id="heroName">${esc(n)}</h2><p>${h.roles.map(k=>roles[k]).join(" / ")} · ${names(h)}</p>
+      <a class="btn ghost small" href="planner.html?hero=${encodeURIComponent(n)}">На доску</a></div></section>
+      <div class="sheet"><div id="analysis"></div>
+      <h3>Умения</h3><div class="learn">Первые пять уровней <div>${st.order.map(i=>`<span>${skillImg(i)}${i}</span>`).join("")}</div></div>
+      ${skills}<h3>Сборки</h3>${builds}
+      <h3>Задачи на линии</h3>${h.lanes.map(l=>`<p><b>${lanes[l]}</b> · ${esc(OA.LANE_NOTE[l])}</p>`).join("")}
+      <p class="note"><a href="https://onmyojiarena.co.in/shikigami/${st.slug}/" target="_blank" rel="noopener">Shikigami Index</a> · Подробные описания умений на английском. Значения могут меняться с патчами.</p></div>`;
+    analyze();
+    if(!modal.open)modal.showModal();
+    modal.scrollTop=0;
   }
-  function radarSVG(st){
-    var maxes = {hp1:0,atk1:0,armor1:0,mr1:0,mana1:0,mspeed:0};
-    Object.keys(window.OA_STATS || {}).forEach(function(k){
-      var x = OA_STATS[k];
-      Object.keys(maxes).forEach(function(mk){ var v = parseFloat(x[mk])||0; if (v > maxes[mk]) maxes[mk] = v; });
-    });
-    var axes = [["hp1","HP"],["atk1","Атака"],["armor1","Броня"],["mr1","М.защита"],["mana1","Мана"],["mspeed","Скорость"]];
-    var cx = 170, cy = 145, R = 100, n = axes.length;
-    function pt(i, f){ var a = -Math.PI/2 + i*2*Math.PI/n; return [ (cx+Math.cos(a)*R*f).toFixed(1), (cy+Math.sin(a)*R*f).toFixed(1) ]; }
-    var grid = "";
-    [0.25,0.5,0.75,1].forEach(function(f){ grid += '<polygon points="'+axes.map(function(_,i){return pt(i,f).join(",");}).join(" ")+'" fill="none" stroke="#263257" stroke-width="1"/>'; });
-    var spokes = axes.map(function(a,i){ var p=pt(i,1), lab=pt(i,1.24); return '<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#263257"/><text x="'+lab[0]+'" y="'+lab[1]+'" text-anchor="middle" font-size="11" fill="#9aa7c7">'+a[1]+'</text>'; }).join("");
-    var poly = axes.map(function(a,i){ var v=(parseFloat(st[a[0]])||0)/(maxes[a[0]]||1); return pt(i,Math.min(1,v)).join(","); }).join(" ");
-    var dots = axes.map(function(a,i){ var v=(parseFloat(st[a[0]])||0)/(maxes[a[0]]||1); var p=pt(i,Math.min(1,v)); return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="#ff5d8f"/>'; }).join("");
-    return '<svg viewBox="0 0 340 300" style="width:100%;max-width:360px;display:block;margin:10px auto 2px" role="img" aria-label="Паутинка базовых статов">'+grid+spokes+'<polygon points="'+poly+'" fill="rgba(255,93,143,.30)" stroke="#ff5d8f" stroke-width="2"/>'+dots+'</svg><p class="note center">Паутинка статов 1 уровня относительно лучших в ростере</p>';
-  }
-  function openModal(s){
-    var st = (window.OA_STATS || {})[s.name];
-    var laneNotes = s.lanes.map(function(l){ return "<p><b>"+OA_esc(l)+":</b> "+OA_esc(OA.LANE_NOTE[l]||"")+"</p>"; }).join("");
-    var portrait = window.OA_PORTRAITS && OA_PORTRAITS[s.name];
-    var statRows = st ? (radarSVG(st) + [
-      ["Здоровье", st.hp1, st.hp18], ["Мана", st.mana1, st.mana18], ["Атака", st.atk1, st.atk18],
-      ["Скорость атаки", st.aspeed, st.aspeed18], ["Броня", st.armor1, st.armor18],
-      ["Сопр. магии", st.mr1, st.mr18], ["Скорость бега", st.mspeed, st.mspeed]
-    ].map(function(r){ return '<div class="kv"><span>'+r[0]+'</span><b>'+r[1]+' → '+r[2]+'</b></div>'; }).join("")) : '<p class="note">Статы уточняются по источнику.</p>';
-    var skillsHtml = st && st.skills && st.skills.length ? '<h4 style="margin:20px 0 4px">Умения — названия, описания и цифры с Shikigami Index</h4>' + st.skills.map(function(sk){ return '<div class="skill-line"><div class="skill-key2">'+OA_esc(sk.k)+'</div><p style="margin:0">'+OA_esc(sk.t)+'</p></div>'; }).join("") : '';
-    var buildsHtml = "";
-    var bsets = (window.OA_BUILDS || {})[s.name];
-    if (bsets && bsets.length) {
-      buildsHtml = '<h4 style="margin:20px 0 8px">Рекомендуемые сборки — предметы для покупки</h4>' + bsets.map(function(b){
-        return '<div style="margin-bottom:14px"><div class="kv"><span>'+OA_esc(b.name)+'</span><b>'+b.total+' золота</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + b.items.map(function(it){
-          var ic = (window.OA_ITEM_ICONS || {})[it];
-          return '<span class="stat-chip" style="display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 6px">' + (ic ? '<img src="'+ic+'" alt="" style="width:26px;height:26px;border-radius:7px;object-fit:cover">' : '') + OA_esc(it) + '</span>';
-        }).join("") + '</div></div>';
-      }).join("");
-    }
-    OA_el("modalBody").innerHTML =
-      (portrait ? '<img class="modal-portrait-wide" src="'+portrait+'" alt="'+OA_esc(s.name)+'">' : '') +
-      '<h3 style="margin:0 0 6px">'+OA_esc(s.name)+'</h3>' +
-      '<span class="tag gold">'+s.rarity+'</span>'+s.roles.map(function(x){return '<span class="tag">'+OA_esc(x)+'</span>';}).join("")+s.lanes.map(function(x){return '<span class="tag pink">'+OA_esc(x)+'</span>';}).join("")+
-      '<p class="mt">'+OA_esc(OA.ROLE_NOTE[s.roles[0]])+'</p>'+ laneNotes +
-      '<h4 style="margin:18px 0 6px">Базовые статы · уровень 1 → 18</h4>' + statRows + skillsHtml + buildsHtml +
-      '<p class="note mt">Статы, умения и цифры — Shikigami Index (фанатский справочник), роли и линии — официальный сайт NetEase. Сверяй с текущим патчем в игре.</p>'+
-      '<p><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Открыть шикигами в Shikigami Index →</a> · '+
-      '<a href="planner.html">Поставить на тактическую доску →</a></p>';
-    OA_el("modalBack").classList.add("open");
-  }
-  OA_el("q").addEventListener("input", function(){ state.q=this.value; render(); });
-  OA_el("sort").addEventListener("change", function(){ state.sort=this.value; render(); });
-  OA_el("modalClose").addEventListener("click", function(){ OA_el("modalBack").classList.remove("open"); });
-  OA_el("modalBack").addEventListener("click", function(e){ if (e.target===this) this.classList.remove("open"); });
-  document.addEventListener("keydown", function(e){ if (e.key==="Escape") OA_el("modalBack").classList.remove("open"); });
-  renderChips(); render();
+  $("roleChips").onclick=e=>{const b=e.target.closest("button");if(b){role=b.dataset.role;render();}};
+  for(const key of ["q","lane","rarity","sort"])$(key).addEventListener("input",render);
+  $("grid").onclick=e=>{
+    const b=e.target.closest("button");if(!b)return;
+    if(b.id==="reset"){role="All";["lane","rarity","sort","q"].forEach(k=>$(k).value="");render();return;}
+    show(OA.byName(b.dataset.name));
+  };
+  $("modalClose").onclick=()=>modal.close();
+  modal.onclick=e=>{
+    if(e.target===modal)modal.close();
+    if(e.target.dataset.mode){mode=e.target.dataset.mode;analyze();}
+    if(e.target.dataset.level){level=+e.target.dataset.level;analyze();}
+  };
+  render();
+  const linked=OA.byName(new URLSearchParams(location.search).get("hero"));
+  if(linked)show(linked);
 })();

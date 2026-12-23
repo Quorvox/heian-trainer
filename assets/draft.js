@@ -1,201 +1,285 @@
 (function(){
   "use strict";
-  /* Драфт как в игре: баны по очереди (3), потом пики змейкой, таймер 30 с на ход. */
-  var LD = [{k:"top",label:"Top",lane:"Top"},{k:"jungle",label:"Jungle",lane:"Jungle"},{k:"mid",label:"Mid",lane:"Mid"},{k:"bottom",label:"Bottom · стрелок",lane:"Bottom"},{k:"support",label:"Support",lane:"Support"}];
-  var SLOT_LANE = {Top:"top", Jungle:"jungle", Mid:"mid", Bottom:"bottom", Support:"support"};
-  var PICK_ORDER = ["blue","red","red","blue","blue","red","red","blue","blue","red"];
-  var BAN_ORDER = ["blue","red","blue","red","blue","red"];
-  var draft = {slots:{blue:{top:null,jungle:null,mid:null,bottom:null,support:null}, red:{top:null,jungle:null,mid:null,bottom:null,support:null}}, bans:{blue:[null,null,null], red:[null,null,null]}};
-  var turnState = null;
-  function saveDraft(){ try{ localStorage.setItem("oa_draft_v1", JSON.stringify(draft)); }catch(e){} }
-  (function loadDraft(){
-    try {
-      var raw = localStorage.getItem("oa_draft_v1");
-      if (raw){ var d = JSON.parse(raw); if (d && d.slots && d.bans) draft = d; }
-    } catch(e){}
-  })();
-  function usedNames(){
-    var u = [];
-    ["blue","red"].forEach(function(t){
-      Object.keys(draft.slots[t]).forEach(function(k){ if (draft.slots[t][k]) u.push(draft.slots[t][k]); });
-      draft.bans[t].forEach(function(x){ if (x) u.push(x); });
-    });
-    return u;
-  }
-  function curTeam(){ return (turnState && turnState.phase!=="done") ? turnState.order[turnState.idx] : null; }
-  function stopTimer(){ if (turnState && turnState.timer){ clearInterval(turnState.timer); turnState.timer = null; } }
-  function startTurnTimer(){
-    stopTimer();
-    var el = OA_el("draftTimerText"), bar = OA_el("draftTimerBar");
-    if (!turnState || turnState.phase==="done"){ if (el) el.textContent = "—"; if (bar) bar.style.width = "0%"; return; }
-    turnState.deadline = Date.now() + 30000;
-    turnState.timer = setInterval(function(){
-      var left = Math.max(0, turnState.deadline - Date.now());
-      if (el) el.textContent = Math.ceil(left/1000);
-      if (bar) bar.style.width = (left/30000*100) + "%";
-      if (left <= 0){ stopTimer(); timeoutTurn(); }
-    }, 200);
-  }
-  function timeoutTurn(){
-    var team = curTeam(); if (!team) return;
-    if (turnState.phase === "ban"){ applyTurnPick(team, null); return; }
-    var rest = OA.SHIKIGAMI.filter(function(s){ return usedNames().indexOf(s.name) < 0; });
-    applyTurnPick(team, rest.length ? rest[Math.floor(Math.random()*rest.length)].name : null);
-  }
-  function applyTurnPick(team, name){
-    if (turnState.phase === "ban"){
-      draft.bans[team][turnState.bansDone[team]++] = name;
-    } else if (name) {
-      var sh = OA.byName(name), laneKey = null;
-      if (sh){ for (var i=0;i<sh.lanes.length;i++){ var lk = SLOT_LANE[sh.lanes[i]]; if (lk && !draft.slots[team][lk]){ laneKey = lk; break; } } }
-      if (!laneKey){ var fe = LD.find(function(l){ return !draft.slots[team][l.k]; }); if (fe) laneKey = fe.k; }
-      if (laneKey) draft.slots[team][laneKey] = name;
-    }
-    turnState.idx++;
-    if (turnState.phase === "ban" && turnState.idx >= turnState.order.length){
-      turnState.phase = "pick"; turnState.order = PICK_ORDER.slice(); turnState.idx = 0;
-    }
-    if (turnState.phase === "pick" && turnState.idx >= turnState.order.length){
-      turnState.phase = "done"; stopTimer();
-    }
-    saveDraft(); renderDraft(); startTurnTimer();
-  }
-  function poolPick(name){
-    var team = curTeam();
-    if (!team){ OA_showToast("Нажми «Начать драфт» — дальше ходы идут по очереди, как в игре"); return; }
-    if (usedNames().indexOf(name) >= 0){ OA_showToast("Этот шикигами уже выбран"); return; }
-    applyTurnPick(team, name);
-  }
-  function portraitOf(name){ return (window.OA_PORTRAITS && name) ? OA_PORTRAITS[name] : null; }
-  function teamCol(team, title){
-    var glow = curTeam() === team;
-    var h = '<div class="teamcol '+team+'"'+(glow?' style="box-shadow:0 0 0 3px rgba(200,164,92,.75)"':'')+'>';
-    h += '<div style="display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:2px 0">'+title+(glow?' · сейчас ход':'')+'</h3><div><div class="note" style="margin-bottom:6px;text-align:right">БАНЫ</div><div class="draft-banrow" style="margin:0;justify-content:flex-end">';
-    draft.bans[team].forEach(function(b,i){
-      var img = portraitOf(b);
-      h += '<div class="draft-ban'+(b?" banned":"")+'">'+(img ? '<img src="'+img+'" alt="'+OA_esc(b)+'"><span class="ban-stamp">БАН</span>' : '<span style="display:grid;place-items:center;height:100%;color:var(--dim);font-weight:700;font-size:13px">'+(i+1)+'</span>')+'</div>';
-    });
-    h += '</div></div></div>';
-    h += '<div class="draft-picks-row">';
-    LD.forEach(function(l){
-      var v = draft.slots[team][l.k];
-      var sh = v ? OA.byName(v) : null;
-      var img = portraitOf(v);
-      var laneIcon = (window.OA_LANE_ICONS || {})[l.lane];
-      if (v) {
-        h += '<div class="draft-slot-card">' +
-          (img ? '<img class="draft-slot-img" src="'+img+'" alt="'+OA_esc(v)+'">' : '<div class="draft-slot-empty av-'+(sh?sh.roles[0]:"Support")+'"><span style="font-family:var(--serif);font-size:34px;font-weight:800;color:#fff">'+OA_esc(OA.initials(v))+'</span></div>') +
-          '<span class="draft-rarity">'+(sh?sh.rarity:"")+'</span>' +
-          (laneIcon ? '<img class="draft-slot-laneicon" src="'+laneIcon+'" alt="'+OA_esc(l.lane)+'">' : '') +
-          '<div class="draft-slot-name">'+OA_esc(v)+'<div class="note" style="font-weight:700">'+OA_esc(l.label)+'</div></div>' +
-          '<button class="xbtn draft-slot-clear" data-clear-team="'+team+'" data-clear-key="'+l.k+'" aria-label="Убрать">×</button>' +
-          '</div>';
-      } else {
-        h += '<div class="draft-slot-card"><div class="draft-slot-empty">' +
-          (laneIcon ? '<img src="'+laneIcon+'" alt="'+OA_esc(l.lane)+'">' : '') +
-          '<span>'+OA_esc(l.label)+'</span></div></div>';
-      }
-    });
-    h += '</div></div>';
-    return h;
-  }
-  var poolState = {q:"", lane:"All", role:"All"};
-  function renderPool(){
-    var used = usedNames();
-    var bannedNames = draft.bans.blue.concat(draft.bans.red).filter(Boolean);
-    var q = poolState.q.trim().toLowerCase();
-    var list = OA.SHIKIGAMI.filter(function(s){
-      if (poolState.lane!=="All" && s.lanes.indexOf(poolState.lane)<0) return false;
-      if (poolState.role!=="All" && s.roles.indexOf(poolState.role)<0) return false;
-      if (q && s.name.toLowerCase().indexOf(q)<0) return false;
-      return true;
-    });
-    OA_el("draftPool").innerHTML = list.length ? list.map(function(s){
-      var u = used.indexOf(s.name) >= 0;
-      var img = portraitOf(s.name);
-      var stamp = bannedNames.indexOf(s.name)>=0 ? '<span class="pool-stamp">БАН</span>' : (u ? '<span class="pool-stamp picked">ВЫБРАН</span>' : '');
-      return '<button class="draft-hero-card" data-pname="'+OA_esc(s.name)+'"'+(u?" disabled":"")+'>' +
-        '<span class="pool-ava">' + (img ? '<img src="'+img+'" alt="'+OA_esc(s.name)+'">' : '<span class="draft-hero-fallback av-'+s.roles[0]+'" style="border-radius:50%;width:76px;height:76px;display:grid;place-items:center;font-family:var(--serif);font-size:26px;font-weight:800;color:#fff">'+OA_esc(OA.initials(s.name))+'</span>') + stamp + '</span>' +
-        '<span>'+OA_esc(s.name)+'</span></button>';
-    }).join("") : '<p class="note">Никого не нашлось — измени поиск или фильтры.</p>';
-    OA_el("draftPool").querySelectorAll("[data-pname]").forEach(function(btn){
-      btn.addEventListener("click", function(){ poolPick(btn.getAttribute("data-pname")); });
-    });
-    var lc = OA_el("poolLaneChips"), rc = OA_el("poolRoleChips"), cnt = OA_el("poolCount");
-    if (lc) lc.innerHTML = ["All"].concat(OA.LANES).map(function(v){ return '<button class="chip'+(poolState.lane===v?" on":"")+'" data-plane="'+v+'">'+(v==="All"?"Все линии":v)+'</button>'; }).join("");
-    if (rc) rc.innerHTML = ["All"].concat(OA.ROLES).map(function(v){ return '<button class="chip'+(poolState.role===v?" on":"")+'" data-prole="'+v+'">'+(v==="All"?"Все роли":v)+'</button>'; }).join("");
-    if (lc) lc.querySelectorAll("[data-plane]").forEach(function(b){ b.addEventListener("click", function(){ poolState.lane=b.getAttribute("data-plane"); renderPool(); }); });
-    if (rc) rc.querySelectorAll("[data-prole]").forEach(function(b){ b.addEventListener("click", function(){ poolState.role=b.getAttribute("data-prole"); renderPool(); }); });
-    if (cnt) cnt.textContent = "Показано " + list.length + " из 123";
-  }
-  var poolSearchEl = OA_el("poolSearch");
-  if (poolSearchEl) poolSearchEl.addEventListener("input", function(){ poolState.q = poolSearchEl.value; renderPool(); });
+  const D = OA_DRAFT;
+  const $ = OA_el, esc = OA_esc;
+  const form = $("draftSetup"), fields = form.elements;
+  const params = new URLSearchParams(location.search);
+  const laneLabels = {Top:"Топ", Jungle:"Лес", Mid:"Мид", Bottom:"Низ", Support:"Поддержка"};
+  const roleLabels = {Samurai:"Самурай", Mage:"Маг", Marksman:"Стрелок", Ninja:"Ниндзя", Tank:"Танк", Support:"Поддержка"};
+  const defaultNames = {blue:"Синие", red:"Красные"};
+  const heroes = OA.SHIKIGAMI.slice().sort((a,b) => a.name.localeCompare(b.name));
+  const heroMap = new Map(heroes.map(s => [s.name, s]));
+  let game = D.read(), paused = false, focus = null;
+  let timer = null, deadline = 0, remaining = Number(game?.remaining) || 0;
 
-  function renderDraft(){
-    OA_el("draftBlue").innerHTML = teamCol("blue", "Синяя команда");
-    OA_el("draftRed").innerHTML = teamCol("red", "Красная команда");
-    var phaseEl = OA_el("draftPhaseText"), turnEl = OA_el("draftTurnText"), hintEl = OA_el("draftHint");
-    var ct = curTeam();
-    if (turnState && turnState.phase === "done"){
-      phaseEl.textContent = "ДРАФТ ЗАВЕРШЁН";
-      turnEl.textContent = "Команды собраны";
-      hintEl.textContent = "Дальше — на тактическую доску: расставь фишки и распиши ротации.";
-    } else if (ct) {
-      phaseEl.textContent = turnState.phase === "ban" ? "ФАЗА БАНОВ" : "ФАЗА ПИКОВ";
-      turnEl.textContent = ct === "blue" ? "Ход синих" : "Ход красных";
-      hintEl.textContent = "Выбери героя из пула ниже — он уйдёт " + (turnState.phase === "ban" ? "в бан" : "в команду") + ".";
-    } else {
-      phaseEl.textContent = "ГОТОВО К ДРАФТУ";
-      turnEl.textContent = "Нажми «Начать драфт»";
-      hintEl.textContent = "Баны идут по очереди: синие, красные, синие… Потом пики змейкой.";
-    }
-    function total(team, key){
-      return LD.reduce(function(sum,l){ var n = draft.slots[team][l.k]; var st = n && window.OA_STATS ? OA_STATS[n] : null; return sum + (st ? parseFloat(st[key])||0 : 0); }, 0);
-    }
-    var CMPK = [["hp1","Здоровье"],["atk1","Атака"],["armor1","Броня"],["mr1","Сопр. магии"]];
-    OA_el("cmpBars").innerHTML = '<h3 style="margin:0 0 6px">Сила команд по базовым статам</h3><p class="note">Суммы базовых статов 1 уровня по Shikigami Index. Полосы — относительно более сильной команды, цифры — реальные суммы.</p>' +
-      CMPK.map(function(k){
-        var b = total("blue",k[0]), r = total("red",k[0]);
-        var mx = Math.max(b, r, 1);
-        return '<div class="mrow" style="grid-template-columns:120px 1fr 86px"><span>'+k[1]+'</span><div><div class="meter" style="margin:0 0 3px"><i style="width:'+Math.round(b/mx*100)+'%;background:#4da3ff"></i></div><div class="meter" style="margin:0"><i style="width:'+Math.round(r/mx*100)+'%;background:#ff6b6b"></i></div></div><b>'+Math.round(b)+' / '+Math.round(r)+'</b></div>';
-      }).join("");
-    renderPool();
+  function face(name,large = false){
+    const src = (large ? window.OA_PORTRAITS?.[name] : window.OA_FACES?.[name]) || window.OA_PORTRAITS?.[name];
+    return src ? '<img src="'+esc(src)+'" alt="">' : '<span>'+esc(OA.initials(name))+'</span>';
   }
-  document.addEventListener("click", function(e){
-    var clr = e.target.closest ? e.target.closest("[data-clear-team]") : null;
-    if (!clr) return;
-    e.preventDefault();
-    if (curTeam()){ OA_showToast("Во время драфта слоты не меняются"); return; }
-    draft.slots[clr.getAttribute("data-clear-team")][clr.getAttribute("data-clear-key")] = null;
-    saveDraft(); renderDraft();
-  });
-  OA_el("startDraft").addEventListener("click", function(){
-    stopTimer();
-    draft = {slots:{blue:{top:null,jungle:null,mid:null,bottom:null,support:null},red:{top:null,jungle:null,mid:null,bottom:null,support:null}}, bans:{blue:[null,null,null],red:[null,null,null]}};
-    turnState = {phase:"ban", order:BAN_ORDER.slice(), idx:0, bansDone:{blue:0,red:0}, deadline:0, timer:null};
-    saveDraft(); renderDraft(); startTurnTimer();
-    OA_showToast("Драфт начался: сначала баны по очереди");
-  });
-  OA_el("clearDraft").addEventListener("click", function(){
-    stopTimer(); turnState = null;
-    draft = {slots:{blue:{top:null,jungle:null,mid:null,bottom:null,support:null},red:{top:null,jungle:null,mid:null,bottom:null,support:null}}, bans:{blue:[null,null,null],red:[null,null,null]}};
-    saveDraft(); renderDraft(); OA_showToast("Драфт сброшен");
-  });
-  OA_el("randomDraft").addEventListener("click", function(){
-    stopTimer(); turnState = null;
-    var pool = OA.SHIKIGAMI.map(function(s){return s.name;});
-    for (var i=pool.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
-    var used = [];
-    function take(preferLane){
-      var idx = pool.findIndex(function(n){ return used.indexOf(n)<0 && (!preferLane || (OA.byName(n) && OA.byName(n).lanes.indexOf(preferLane)>=0)); });
-      if (idx<0) idx = pool.findIndex(function(n){ return used.indexOf(n)<0; });
-      var name = pool[idx]; used.push(name); return name;
-    }
-    ["blue","red"].forEach(function(team){
-      LD.forEach(function(l){ draft.slots[team][l.k] = take(l.lane); });
-      for (var b=0;b<3;b++) draft.bans[team][b] = take(null);
+  function teamName(team){
+    return '<span class="df-'+team+' df-name">'+esc(game[team])+'</span>';
+  }
+  function turn(){
+    return D.turns[game.moves.length];
+  }
+  function playing(){
+    return !!turn() && !paused && D.isHuman(game,game.moves.length);
+  }
+  function persist(){
+    game.remaining = remaining;
+    $("draftSave").hidden = D.save(game);
+  }
+  function updateForm(){
+    const duel = fields.mode.value === "duel", auto = fields.mode.value === "auto";
+    $("draftSide").hidden = !duel;
+    $("draftClock").hidden = auto;
+    $("draftError").hidden = true;
+    ["blue","red"].forEach(side => {
+      fields[side].placeholder = duel ? (side === fields.side.value ? "Твоя команда" : "Соперник") : "Название команды";
     });
-    saveDraft(); renderDraft(); OA_showToast("Случайный драфт готов");
+    $("draftRule").textContent = auto ? "Синие ходят первыми. Можно поставить на паузу или сразу посмотреть итог." :
+      +fields.clock.value ? "Когда время выйдет, бан пропустится, а пик подберётся по линии." : "Первый ход у синей команды.";
+  }
+  function showSetup(){
+    if (game) {
+      stopClock();
+      persist();
+      ["blue","red","mode","side","clock"].forEach(key => { fields[key].value = game[key]; });
+      $("resumeDraft").textContent = turn() ? "Продолжить драфт" : "Прошлый результат";
+      $("resumeDraft").hidden = false;
+    }
+    $("draftLobby").hidden = false;
+    $("draftMatch").hidden = true;
+    updateForm();
+  }
+  function showMatch(resume){
+    $("draftLobby").hidden = true;
+    $("draftMatch").hidden = false;
+    $("draftHistory").open = false;
+    $("draftLevel").value = "1";
+    paused = false;
+    window.scrollTo({top:0,behavior:"instant"});
+    next(resume);
+  }
+
+  const posterNames = ["Yoto Hime","Ibaraki Doji","Yuki Onna","Shiranui","Orochi"];
+  $("draftPoster").innerHTML = posterNames.map(name => '<div>'+face(name,true)+'</div>').join("");
+  showSetup();
+  if (params.has("blue") || params.has("red")) {
+    ["blue","red"].forEach(side => { fields[side].value = (params.get(side)||"").slice(0,24); });
+  }
+  form.addEventListener("input",updateForm);
+  form.addEventListener("submit",e => {
+    e.preventDefault();
+    const blue = fields.blue.value.trim() || defaultNames.blue;
+    const red = fields.red.value.trim() || defaultNames.red;
+    if (blue.toLowerCase() === red.toLowerCase()) {
+      $("draftError").textContent = "У команд должны быть разные названия.";
+      $("draftError").hidden = false;
+      fields.red.focus();
+      return;
+    }
+    game = {blue,red,mode:fields.mode.value,side:fields.side.value,clock:+fields.clock.value,moves:[]};
+    showMatch(false);
   });
-  renderDraft();
+  $("resumeDraft").onclick = () => showMatch(true);
+  $("clearDraft").onclick = showSetup;
+  $("againDraft").onclick = () => { game.moves = []; showMatch(false); };
+
+  // All turn transitions go through these functions, including timer and undo.
+  function stopClock(){
+    if (timer !== null) {
+      remaining = Math.max(1,deadline-Date.now());
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+  function duration(){
+    if (!turn()) return 0;
+    return D.isHuman(game,game.moves.length) ? game.clock*1000 : 1800;
+  }
+  function tick(){
+    remaining = Math.max(0,deadline-Date.now());
+    if (remaining === 0) {
+      commit(playing() && turn().ban ? null : D.choose(game.moves));
+      return;
+    }
+    if (playing()) $("draftTimerText").textContent = Math.ceil(remaining/1000)+" с";
+    $("draftTimerBar").style.width = remaining / duration() * 100 + "%";
+  }
+  function startClock(){
+    if (!remaining || paused || !turn()) return;
+    deadline = Date.now()+remaining;
+    timer = setInterval(tick,100);
+    tick();
+  }
+  function next(resume){
+    stopClock();
+    focus = null;
+    const full = duration();
+    remaining = resume && game.remaining > 0 ? Math.min(game.remaining,full) : full;
+    $("poolSearch").value = $("poolRole").value = $("poolLane").value = "";
+    $("draftPool").scrollTop = 0;
+    persist();
+    render();
+    startClock();
+  }
+  function commit(name){
+    if (!turn() || paused || (name === null ? !turn().ban : !heroMap.has(name) || game.moves.includes(name))) return;
+    stopClock();
+    game.moves.push(name);
+    next(false);
+  }
+  function pause(state){
+    if (!turn()) return;
+    stopClock();
+    paused = state;
+    persist();
+    render();
+    startClock();
+  }
+  $("pauseDraft").onclick = () => pause(!paused);
+  $("undoDraft").onclick = () => {
+    const index = D.previous(game);
+    if (index < 0) return;
+    stopClock();
+    game.moves.length = index;
+    paused = game.mode === "auto" || paused;
+    next(false);
+  };
+  $("finishDraft").onclick = () => {
+    if (game.mode !== "auto") return;
+    stopClock();
+    paused = false;
+    while (turn()) game.moves.push(D.choose(game.moves));
+    next(false);
+  };
+  document.addEventListener("visibilitychange",() => {
+    if (document.hidden && !$("draftMatch").hidden && timer !== null) pause(true);
+  });
+
+  function teamMarkup(side){
+    const team = D.roster(game.moves,side);
+    const bans = [0,1,2].map(i => {
+      const name = team.bans[i];
+      const label = name || (name === null ? "Пропуск" : "Бан "+(i+1));
+      return '<div class="df-ban'+(name ? ' is-banned' : '')+'" title="'+esc(label)+'" aria-label="'+esc(label)+'">'+
+        (name ? face(name) : name === null ? "—" : i+1)+'</div>';
+    }).join("");
+    const slots = OA.LANES.map(lane => {
+      const name = team.slots[lane];
+      const mismatch = name && !heroMap.get(name).lanes.includes(lane);
+      const label = laneLabels[lane]+(mismatch ? " · вне линии" : "");
+      const icon = window.OA_LANE_ICONS?.[lane];
+      return '<div class="df-slot'+(name ? ' has-hero' : '')+'" title="'+esc((name ? name+" · " : "")+label)+'">'+
+        '<div class="df-avatar">'+(name ? face(name) : icon ? '<img src="'+icon+'" alt="">' : "")+'</div>'+
+        '<div><small'+(mismatch ? ' class="df-warn"' : '')+'>'+label+'</small>'+(name ? '<b>'+esc(name)+'</b>' : '')+'</div></div>';
+    }).join("");
+    return '<h2>'+esc(game[side])+'</h2><div class="df-bans"><span>Баны</span>'+bans+'</div><div class="df-slots">'+slots+'</div>';
+  }
+  function renderStatus(){
+    const t = turn(), count = game.moves.length;
+    $("draftStatus").innerHTML = !t ? '<strong>Драфт завершён</strong>' :
+      '<strong>'+(paused ? 'Пауза' : t.ban ? 'Бан' : 'Пик')+' · '+teamName(t.team)+'</strong>'+
+      '<span>Ход '+(count+1)+' / '+D.turns.length+'</span><b id="draftTimerText"></b>';
+    $("draftTrack").innerHTML = D.turns.map((step,i) =>
+      '<i class="df-'+step.team+(i < count ? ' done' : i === count ? ' active' : '')+'">'+
+      (i === count ? '<span id="draftTimerBar"></span>' : '')+'</i>').join("");
+    $("pauseDraft").hidden = !t;
+    $("pauseDraft").textContent = paused ? "Продолжить" : "Пауза";
+    $("undoDraft").disabled = D.previous(game) < 0;
+    $("finishDraft").hidden = !t || game.mode !== "auto";
+    $("clearDraft").textContent = t ? "Настройки" : "Новый драфт";
+    $("draftHistory").hidden = !count;
+    $("draftLog").innerHTML = game.moves.map((name,i) => {
+      const action = D.turns[i];
+      return '<li>'+teamName(action.team)+' · '+(action.ban ? 'Бан' : 'Пик')+' · <b>'+esc(name || "Пропуск")+'</b></li>';
+    }).join("");
+  }
+  function renderReveal(){
+    const index = game.moves.length-1, prev = D.turns[index], name = game.moves[index];
+    let html = "";
+    if (prev) {
+      if (name) html += '<div class="df-reveal-face">'+face(name,true)+'</div>';
+      html += '<h2>'+esc(name || "Пропуск")+'</h2><p>'+(prev.ban ? "Бан" : "Пик")+' · '+teamName(prev.team)+'</p>';
+    }
+    html += '<div class="df-current">'+(paused ? 'Драфт на паузе' :
+      teamName(turn().team)+(turn().ban ? ' выбирают бан…' : ' выбирают шикигами…'))+'</div>';
+    $("draftReveal").innerHTML = html;
+  }
+
+  // Build the large image grid once. Keep its scroll and keyboard focus while selecting.
+  function options(id,labels){
+    Object.entries(labels).forEach(([value,text]) => $(id).add(new Option(text,value)));
+    $(id).onchange = renderPool;
+  }
+  options("poolLane",laneLabels);
+  options("poolRole",roleLabels);
+  $("poolSearch").oninput = renderPool;
+  $("draftPool").innerHTML = heroes.map(s =>
+    '<button class="df-hero" data-pname="'+esc(s.name)+'" title="'+esc(s.name+" · "+s.lanes.map(k=>laneLabels[k]).join(", "))+'">'+
+    '<span class="df-thumb">'+face(s.name)+'<small></small></span><b>'+esc(s.name)+'</b></button>'
+  ).join("")+'<p id="draftNoResults" hidden>Никого не нашли. Измени имя или фильтры.</p>';
+  const buttons = Array.from($("draftPool").querySelectorAll("button"));
+  function renderPool(){
+    const q = $("poolSearch").value.trim().toLowerCase();
+    const lane = $("poolLane").value, role = $("poolRole").value;
+    let visible = 0;
+    buttons.forEach((button,i) => {
+      const hero = heroes[i], index = game.moves.indexOf(hero.name);
+      button.hidden = !hero.name.toLowerCase().includes(q) || !!lane && !hero.lanes.includes(lane) || !!role && !hero.roles.includes(role);
+      if (!button.hidden) visible++;
+      button.disabled = index >= 0;
+      button.querySelector("small").textContent = index >= 0 ? (D.turns[index].ban ? "Бан" : "Пик") : "";
+      if (button.hidden && focus === hero.name) focus = null;
+    });
+    $("draftNoResults").hidden = !!visible;
+    renderFocus();
+  }
+  function renderFocus(){
+    const selected = heroMap.get(focus);
+    buttons.forEach(b => b.setAttribute("aria-pressed",String(b.dataset.pname === focus)));
+    $("draftFocus").innerHTML = selected ? '<b>'+esc(focus)+'</b><small>'+selected.lanes.map(k=>laneLabels[k]).join(" / ")+'</small>' : "Выбери шикигами";
+    $("confirmDraft").disabled = !selected;
+    $("confirmDraft").textContent = turn().ban ? "Забанить" : "Выбрать";
+    $("skipDraft").hidden = !turn().ban;
+  }
+  $("draftPool").onclick = e => {
+    const button = e.target.closest("[data-pname]");
+    if (!button || button.disabled || !playing()) return;
+    focus = button.dataset.pname;
+    renderFocus();
+  };
+  $("confirmDraft").onclick = () => { if (playing() && focus) commit(focus); };
+  $("skipDraft").onclick = () => { if (playing() && turn().ban) commit(null); };
+
+  function renderStats(){
+    const level = $("draftLevel").value;
+    const values = side => D.totals(D.roster(game.moves,side).picks,level);
+    const blue = values("blue"), red = values("red");
+    const fmt = n => n == null ? "—" : n.toLocaleString("ru-RU");
+    $("cmpBars").innerHTML = '<div class="df-team-names">'+teamName("blue")+teamName("red")+'</div>'+
+      ["Здоровье","Атака","Броня","Маг. защита"].map((label,i) => {
+        const a = blue[i], b = red[i], share = a && b ? a / (a + b) * 100 : null;
+        return '<div class="df-stat"><b class="df-blue">'+fmt(a)+'</b>'+label+'<b class="df-red">'+fmt(b)+'</b></div>'+
+          '<div class="df-bar">'+(share === null ? "" : '<i style="width:'+share+'%"></i><i style="width:'+(100-share)+'%"></i>')+'</div>';
+      }).join("");
+  }
+  $("draftLevel").onchange = renderStats;
+
+  function render(){
+    renderStatus();
+    $("draftMatch").classList.toggle("df-finished",!turn());
+    ["blue","red"].forEach(side => {
+      const el = $(side === "blue" ? "draftBlue" : "draftRed");
+      el.classList.toggle("is-turn",turn()?.team === side);
+      el.innerHTML = teamMarkup(side);
+    });
+    $("draftSummary").hidden = !!turn();
+    $("draftSelection").hidden = !playing();
+    $("draftReveal").hidden = !turn() || playing();
+    if (!turn()) renderStats();
+    else if (playing()) renderPool();
+    else renderReveal();
+  }
 })();

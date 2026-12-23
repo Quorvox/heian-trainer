@@ -1,10 +1,10 @@
 /* Onmyoji Arena Trainer — data.js
-   Sources (checked 2026-12-14):
+   Sources (checked 2026-12-23):
    - Official NetEase US site roles/lanes: https://www.onmyojiarena.us/
    - Shikigami Index (fan-made reference): https://onmyojiarena.co.in/
      shikigami list (142), map points/timers, items (163)
    - OnmyojiArena Wiki (Fandom): https://onmyojiarena.fandom.com/wiki/List_of_Shikigami
-   Trainer ratings below are DEMO estimates for practice boards, not official stats.
+
 */
 window.OA = window.OA || {};
 OA.SOURCES = {
@@ -16,53 +16,154 @@ OA.SOURCES = {
   wiki: "https://onmyojiarena.fandom.com/wiki/List_of_Shikigami"
 };
 
-/* name|rarity|roles|lanes  — from Shikigami Index list (core catalog). Full roster: 142 at source. */
+/* name|rarity|roles|lanes|id */
 OA.SHIKI_RAW = [
-"Ubume|SR|Ninja|Top,Jungle","Samurai X|R|Tank,Support|Support","Ootengu|SSR|Mage|Mid",
-"Ibaraki Doji|SSR|Samurai|Top,Jungle","Yoto Hime|SSR|Ninja,Samurai|Top,Jungle",
-"Kuro Mujou|SR|Samurai|Top,Jungle","Hakuro|SR|Marksman|Bottom","Youko|SR|Marksman|Bottom",
-"Ebisu|SR|Support|Support","Yamausagi|R|Support|Support","Shuten Doji|SSR|Samurai|Top,Jungle",
-"Vampira|SSR|Tank,Samurai|Top","Susabi|SSR|Mage|Mid","Momiji|SR|Mage|Mid",
-"Yuki Onna|SR|Mage|Mid,Support","Hone Onna|SR|Ninja|Jungle","Yasha|SR|Ninja|Jungle",
-"Futakuchi|SR|Marksman|Mid,Bottom","Kanko|R|Marksman|Bottom","Ichimokuren|SR|Support|Support",
-"Umibozu|SR|Tank,Support|Support","Hannya|SR|Samurai|Top","Karasu Tengu|R|Samurai,Tank|Top,Jungle",
-"Enenra|SR|Mage|Mid","Hououga|SR|Tank,Support|Top,Support","Inugami|SR|Samurai|Top,Jungle",
-"Kuro|SR|Tank|Top","Kubinashi|R|Marksman|Bottom","Jikikaeru|R|Marksman|Bottom",
-"Kaguya|SSR|Support|Support","Kyonshi Imoto|SR|Mage,Ninja|Mid,Jungle",
-"Yamawaro|R|Tank,Support|Support,Jungle","Shishio|SR|Samurai|Top,Jungle","Kiyohime|SR|Mage|Mid",
-"Hangan|SR|Mage|Mid","Aoandon|SSR|Mage|Mid","Puppeteer|SR|Ninja,Samurai|Jungle",
-"Mannendake|SR|Ninja|Top,Jungle","Chin|SR|Marksman|Bottom","Mouba|SR|Tank,Mage|Top,Jungle",
-"Itsumade|SR|Ninja|Jungle","Satori|R|Samurai|Top","Tanuki|R|Tank|Top","Ryomen|SSR|Samurai,Tank|Top",
-"Kingyo|SR|Mage|Mid","Maestro|SR|Mage|Mid","Shiro Mujou|SR|Mage|Mid","Jorogumo|SR|Samurai,Ninja|Top,Jungle",
-"Kyuumei Neko|R|Ninja|Jungle","Kusa|SR|Support|Support","Kyonshi Ani|SR|Tank,Mage|Top",
-"Kamaitachi|SR|Samurai,Ninja|Jungle","Aobozu|SR|Samurai,Tank|Top,Jungle","Yumekui|SR|Tank|Jungle,Top",
-"Komatsu|SR|Marksman|Bottom","Higanbana|SSR|Mage|Mid","Lord Arakawa|SSR|Mage|Top",
-"Momo|SR|Support|Support","Yuki|SR|Samurai|Top,Jungle","Tamamonomae|SSR|Mage|Mid",
-"Miketsu|SSR|Marksman|Bottom","Hana|SSR|Support,Mage|Support,Mid","Enma|SSR|Marksman|Bottom",
-"Kisei|SR|Mage|Mid","Yamakaze|SR|Ninja|Jungle","Shiro|SR|Mage|Mid","Hiyoribou|SR|Support|Support",
-"Oitsuki|SR|Mage|Mid","Shouzu|R|Support|Support","Kosodenote|R|Ninja,Samurai|Jungle",
-"Inuyasha|SSR|Samurai|Top","Sesshomaru|SSR|Ninja|Jungle","Kikyo|SSR|Marksman|Bottom",
-"Onikiri|SSR|Ninja|Jungle","Menreiki|SSR|Mage|Mid","Hakuzosu|SR|Ninja|Jungle",
-"Dodomeki|SR|Marksman|Bottom","Bukkuman|SR|Support,Mage|Support","Hako Shoujo|SR|Support|Support",
-"Kaoru|SR|Marksman|Bottom","Nekomata|SR|Marksman|Bottom","Zashiki|SR|Tank,Samurai|Top",
-"Mushishi|R|Support|Support","Orochi|SSR|Mage|Mid","Ittan-momen|SR|Ninja,Mage|Jungle",
-"Jinmenju|SR|Tank|Top","Tesso|R|Marksman|Bottom","Shiranui|SSR|Mage,Ninja|Mid",
-"Ootakemaru|SSR|Samurai|Top","Kani Hime|SSR|Tank|Top","Bakekujira|SR|Support|Support",
-"Hoshiguma Doji|SR|Ninja,Mage|Jungle,Mid","Aori|SSR|Mage|Mid","Dai Shimei|SSR|Mage|Mid",
-"Kainin|SR|Ninja|Jungle","Tenjo Kudari|R|Support|Support","Kujira|SR|Samurai|Top",
-"Takiyasha Hime|SSR|Samurai|Top,Jungle","Furi|SR|Samurai,Ninja|Top,Jungle",
-"Kamimai|SR|Ninja,Samurai|Jungle","Suzuka Gozen|SSR|Marksman|Bottom,Mid",
-"Kidomaru|SSR|Marksman,Ninja|Jungle,Bottom","Sasori|SSR|Ninja|Jungle","Kinnara|SSR|Marksman|Bottom",
-"Izaya|SR|Mage|Mid","Senhime|SR|Mage|Mid","Asura|SSR|Samurai|Top","Taishakuten|SSR|Mage|Mid",
-"Inryo|SSR|Mage|Top,Mid","Onigiri|SSR|Tank,Samurai|Top","Suzuhime|SR|Mage|Mid",
-"Wukong|SSR|Samurai|Jungle,Top","Susanowo|SSR|Samurai|Jungle,Top","Yato no Kami|SSR|Samurai|Top,Jungle",
-"Kagura|SSR|Marksman|Bottom","Lana|SR|Mage|Mid","Mahamayuri|SSR|Marksman|Bottom",
-"Amaterasu|SSR|Mage|Mid","Izanami|SSR|Mage|Mid","Mio|R|Ninja|Jungle,Mid","Sakura|SR|Marksman|Bottom",
-"Rei|SSR|Marksman|Bottom","Jingwei|SSR|Marksman|Bottom"
+ "Ubume|SR|Ninja|Top,Jungle|1001",
+ "Samurai X|R|Tank,Support|Support|1002",
+ "Ootengu|SSR|Mage|Mid|1003",
+ "Ibaraki Doji|SSR|Samurai|Top,Jungle|1004",
+ "Yoto Hime|SSR|Ninja,Samurai|Top,Jungle|1005",
+ "Kuro Mujou|SR|Samurai|Top,Jungle|1006",
+ "Hakuro|SR|Marksman|Bottom|1007",
+ "Youko|SR|Marksman|Bottom|1008",
+ "Ebisu|SR|Support|Support|1009",
+ "Yamausagi|R|Support|Support|1010",
+ "Shuten Doji|SSR|Samurai|Top,Jungle|1011",
+ "Vampira|SR|Tank,Samurai|Top|1012",
+ "Susabi|SSR|Mage|Mid|1013",
+ "Momiji|SR|Mage|Mid|1014",
+ "Yuki Onna|SR|Mage|Mid,Support|1015",
+ "Hone Onna|SR|Ninja|Jungle|1016",
+ "Yasha|SR|Ninja|Jungle|1017",
+ "Futakuchi|SR|Marksman|Mid,Bottom|1018",
+ "Kanko|R|Marksman|Bottom|1019",
+ "Ichimokuren|SSR|Support|Support|1020",
+ "Umibozu|SR|Tank,Support|Support|1021",
+ "Hannya|SR|Samurai|Top|1022",
+ "Karasu Tengu|R|Samurai,Tank|Top,Jungle|1023",
+ "Enenra|SR|Mage|Mid|1024",
+ "Hououga|SR|Tank,Support|Top,Support|1025",
+ "Inugami|SR|Samurai|Top,Jungle|1026",
+ "Kuro|SR|Tank|Top|1027",
+ "Kubinashi|R|Marksman|Bottom|1028",
+ "Jikikaeru|R|Marksman|Bottom|1029",
+ "Kaguya|SSR|Support|Support|1030",
+ "Kyonshi Imoto|R|Mage,Ninja|Mid,Jungle|1031",
+ "Yamawaro|R|Tank,Support|Support,Jungle|1032",
+ "Shishio|SSR|Samurai|Top,Jungle|1033",
+ "Kiyohime|SR|Mage|Mid|1034",
+ "Hangan|SR|Mage|Mid|1035",
+ "Aoandon|SSR|Mage|Mid|1036",
+ "Puppeteer|SR|Ninja,Samurai|Jungle|1037",
+ "Mannendake|SR|Ninja|Top,Jungle|1038",
+ "Chin|SR|Marksman|Bottom|1039",
+ "Mouba|SR|Tank,Mage|Top,Jungle|1040",
+ "Itsumade|SR|Ninja|Jungle|1041",
+ "Satori|R|Samurai|Top|1042",
+ "Tanuki|R|Tank|Top|1043",
+ "Ryomen|SSR|Samurai,Tank|Top|1044",
+ "Kingyo|SR|Mage|Mid|1045",
+ "Maestro|SR|Mage|Mid|1046",
+ "Shiro Mujou|SR|Mage|Mid|1047",
+ "Jorogumo|SR|Samurai,Ninja|Top,Jungle|1048",
+ "Kyuumei Neko|R|Ninja|Jungle|1049",
+ "Kusa|R|Support|Support|1050",
+ "Kyonshi Ani|SR|Tank,Mage|Top|1051",
+ "Kamaitachi|SR|Samurai,Ninja|Jungle|1052",
+ "Aobozu|SR|Samurai,Tank|Top,Jungle|1053",
+ "Yumekui|SR|Tank|Jungle,Top|1054",
+ "Komatsu|SR|Marksman|Bottom|1055",
+ "Higanbana|SSR|Mage|Mid|1056",
+ "Lord Arakawa|SSR|Mage|Top|1057",
+ "Momo|SR|Support|Support|1058",
+ "Yuki|SSR|Samurai|Top,Jungle|1059",
+ "Tamamonomae|SSR|Mage|Mid|1060",
+ "Miketsu|SSR|Marksman|Bottom|1061",
+ "Hana|SSR|Support,Mage|Support,Mid|1062",
+ "Enma|SSR|Marksman|Bottom|1063",
+ "Kisei|SR|Mage|Mid|1064",
+ "Yamakaze|SSR|Ninja|Jungle|1065",
+ "Shiro|SR|Mage|Mid|1066",
+ "Hiyoribou|SR|Support|Support|1067",
+ "Oitsuki|SR|Mage|Mid|1068",
+ "Shouzu|R|Support|Support|1069",
+ "Kosodenote|R|Ninja,Samurai|Jungle|1070",
+ "Inuyasha|SSR|Samurai|Top|1071",
+ "Sesshomaru|SSR|Ninja|Jungle|1072",
+ "Kikyo|SSR|Marksman|Bottom|1073",
+ "Onikiri|SSR|Ninja|Jungle|1074",
+ "Menreiki|SSR|Mage|Mid|1075",
+ "Hakuzosu|SSR|Ninja|Jungle|1076",
+ "Dodomeki|SR|Marksman|Bottom|1077",
+ "Bukkuman|SR|Support,Mage|Support|1078",
+ "Hako Shoujo|SR|Support|Support|1079",
+ "Kaoru|SR|Marksman|Bottom|1080",
+ "Nekomata|SR|Marksman|Bottom|1081",
+ "Zashiki|SR|Tank,Samurai|Top|1082",
+ "Mushishi|R|Support|Support|1083",
+ "Orochi|SSR|Mage|Mid|1084",
+ "Ittan-momen|SR|Ninja,Mage|Jungle|1085",
+ "Jinmenju|SR|Tank|Top|1087",
+ "Tesso|R|Marksman|Bottom|1088",
+ "Shiranui|SSR|Mage,Ninja|Mid|1089",
+ "Ootakemaru|SSR|Samurai|Top,Jungle|1090",
+ "Kani Hime|SR|Tank|Top|1092",
+ "Bakekujira|SR|Support|Support|1093",
+ "Hoshiguma Doji|SR|Ninja,Mage|Jungle,Mid|1094",
+ "Aori|SSR|Mage|Mid|1095",
+ "Dai Shimei|SSR|Mage|Mid|1096",
+ "Kainin|SR|Ninja|Jungle|1097",
+ "Tenjo Kudari|R|Support|Support|1098",
+ "Kujira|SR|Samurai|Top|1099",
+ "Takiyasha Hime|SSR|Samurai|Top,Jungle|1100",
+ "Tanjiro Kamado|SSR|Samurai|Top|1101",
+ "Nezuko Kamado|SSR|Support,Tank|Support,Jungle|1102",
+ "Furi|SR|Samurai,Ninja|Top,Jungle|1103",
+ "Kamimai|SR|Ninja,Samurai|Jungle|1105",
+ "Suzuka Gozen|SSR|Marksman|Bottom,Mid|1107",
+ "Ichigo Kurosaki|SR|Samurai|Top|1108",
+ "Rukia Kuchiki|SR|Ninja,Samurai|Jungle,Top|1109",
+ "Kidomaru|SSR|Marksman,Ninja|Jungle,Bottom|1110",
+ "Ungaikyo|SSR|Tank|Top|1111",
+ "Enmusubi|SSR|Support|Support|1112",
+ "Sasori|SR|Ninja|Jungle|1113",
+ "Kinnara|SSR|Marksman|Bottom|1114",
+ "Izaya|SSR|Mage|Mid|1115",
+ "Senhime|SSR|Mage|Mid|1116",
+ "Asura|SSR|Samurai|Top|1117",
+ "Taishakuten|SSR|Mage|Mid|1118",
+ "Anna Kyoyama|SSR|Mage|Mid|1119",
+ "Yoh Asakura|SR|Samurai|Top|1120",
+ "Akaname|R|Marksman,Support|Support|1121",
+ "Zenitsu Agatsuma|SSR|Ninja,Samurai|Jungle,Top|1124",
+ "Inosuke Hashibira|SSR|Samurai|Top,Jungle|1125",
+ "Inryo|SSR|Mage|Top,Mid|1126",
+ "Onigiri|SSR|Tank,Samurai|Top|1128",
+ "Suzuhime|SSR|Mage|Mid|1129",
+ "Nyuunai-suzume|SR|Ninja,Mage|Jungle|1130",
+ "Wenren Yixuan|SSR|Samurai|Top,Jungle|1131",
+ "Shentu Ziye|SSR|Mage|Mid|1132",
+ "Wukong|SR|Samurai|Jungle,Top|1134",
+ "Susanowo|SSR|Samurai|Jungle,Top|1135",
+ "Yato no Kami|SSR|Samurai|Top,Jungle|1136",
+ "Gintoki Sakata|SSR|Samurai|Top|1138",
+ "Kagura|SSR|Marksman|Bottom|1139",
+ "Lana|SSR|Mage|Mid|1140",
+ "Mahamayuri|SSR|Marksman|Bottom|1141",
+ "Amaterasu|SSR|Mage|Mid|1142",
+ "Izanami|SSR|Mage|Mid|1145",
+ "Mio|R|Ninja|Jungle,Mid|1146",
+ "Sakura|SR|Marksman|Bottom|1149",
+ "Young Ootengu|SP|Support|Support|1150",
+ "Rei|SSR|Marksman|Bottom|1151",
+ "Inaba Kaguya|SP|Mage|Mid|1153",
+ "Kingyo of the Sea|SP|Support,Mage|Support|1154",
+ "Jingwei|SSR|Marksman|Bottom|1155",
+ "Xiliang|SSR|Ninja,Samurai|Jungle|1156"
 ];
 OA.SHIKIGAMI = OA.SHIKI_RAW.map(function(s){
   var p = s.split("|");
-  return { name:p[0], rarity:p[1], roles:p[2].split(","), lanes:p[3].split(",") };
+  return { name:p[0], rarity:p[1], roles:p[2].split(","), lanes:p[3].split(","), id:p[4] };
 });
 
 OA.ROLES = ["Samurai","Mage","Marksman","Ninja","Tank","Support"];
@@ -78,31 +179,12 @@ OA.ROLE_NOTE = {
 };
 OA.LANE_NOTE = {
   Top:"Топер держит линию против оппонента и первым приходит на речные цели своей половины.",
-  Jungle:"Лесник задаёт темп: первые лагеря 0:30, первый Kraken в 4:00, дальше — Serpent Priestess в 10:00 и Nen в 18:00.",
+  Jungle:"Первые лагеря появляются в 00:30. К 04:00 подготовься к Kraken или Sougenbi. В 10:00 приходит Serpent Priestess, в 18:00 — Nen.",
   Mid:"Мид первым стягивается в реку: без приоритета на средней линии босса забрать трудно.",
   Bottom:"Стрелок наказывает за ошибки в лейне и добивает цели в командных драках.",
   Support:"Саппорт двигается между линиями, ставит вижн и выбирает момент стяжки к объективу."
 };
 
-/* DEMO trainer ratings (1-100), deterministic by role + name hash. Not official. */
-OA.ROLE_BASE = {
-  Samurai:{early:66,team:80,pick:70,push:76,util:50,surv:66},
-  Mage:{early:71,team:86,pick:66,push:71,util:66,surv:46},
-  Marksman:{early:60,team:81,pick:56,push:86,util:41,surv:41},
-  Ninja:{early:76,team:61,pick:91,push:61,util:56,surv:51},
-  Tank:{early:61,team:85,pick:55,push:61,util:81,surv:95},
-  Support:{early:66,team:81,pick:71,push:46,util:95,surv:71}
-};
-OA.RATING_KEYS = [["early","Ранняя игра"],["team","Тимфайт"],["pick","Пик-офф"],["push","Пуш"],["util","Утилити"],["surv","Живучесть"]];
-OA.ratings = function(sh){
-  var base = OA.ROLE_BASE[sh.roles[0]] || OA.ROLE_BASE.Samurai, out = {}, h = 0;
-  for (var i=0;i<sh.name.length;i++) h = (h*31 + sh.name.charCodeAt(i)) % 997;
-  OA.RATING_KEYS.forEach(function(k,idx){
-    var v = base[k[0]] + (((h >> idx*2) % 13) - 6);
-    out[k[0]] = Math.max(35, Math.min(98, v));
-  });
-  return out;
-};
 OA.initials = function(name){
   var w = name.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean);
   if (w.length >= 2) return (w[0][0]+w[1][0]).toUpperCase();
@@ -153,62 +235,6 @@ OA.ITEMS = [
 ];
 
 /* Jungle bosses & camps — from Shikigami Index map data (match timers) + marked community notes. */
-OA.BOSSES = [
- {id:"kraken", name:"Kraken / Nen", sub:"Пит нижней реки на схеме — Kraken, позже Nen",
-  first:"04:00", respawn:"04:30 после убийства Kraken", extra:"Kraken уходит в 17:50 · Nen: первый в 18:00, респ 05:00",
-  hp:"Kraken: 5 700 HP на 1 ур. (+300/ур., кап 13 200)",
-  fx:["Каждый слой баффа Kraken: +5% к атаке и силе способностей.","Следующая базовая атака наносит бонусный магический урон.","Nen: +100 брони и сопротивления магии; атаки поджигают врагов чистым уроном.","Nen даёт зелье возрождения — один союзник сможет подняться один раз."],
-  tip:"До 17:50 играем вокруг Kraken слоями. После 18:00 Nen — главный объектив эндгейма: сначала сметаем врагов с пита, потом бьём."},
- {id:"serpent", name:"Serpent Priestess (Orochi) / Sougenbi", sub:"Пит змеи — второй босс-пит на схеме",
-  first:"10:00", respawn:"05:00 после убийства Serpent Priestess",
-  hp:"Serpent Priestess: 6 600 HP на 1 ур. (+600/ур.)",
-  fx:["Каждый уровень босса: +1% к его физическому и магическому урону.","Золото за убийство по источнику: 200."],
-  tip:"Комьюнити-источники пишут про командный бафф и Demon Parade после убийства Orochi — в текущем патче сверяйся с официальным описанием в игре. До 10:00 в пите — Sougenbi (респ. по комьюнити ~3–4 мин)."},
- {id:"namazu", name:"Namazu и Shinkiro", sub:"Мини-боссы того же пита, что и Kraken",
-  first:"—", respawn:"—", hp:"—",
-  fx:["В описании предметов мини-боссами названы Kraken, Shinkiro и Namazu.","Комьюнити-перевод изменений леса: в партии спавнится один тип из трёх — Kraken (осьминог), Namazu (рыба) или Shinkiro (краб)."],
-  tip:"Не заучивай только Kraken: перед матчем смотри, кто именно стоит в пите в этой партии, и играй от него."}
-];
-
-OA.CAMPS = [
- {n:"Lightning Kirin", side:"Обе половины", pt:"46.7 / 30.6 и 69.8 / 53.1",
-  when:"Первый в 00:30 · респ. 02:00 · в 08:00 лагеря меняются",
-  hp:"Кирины: 3 067 HP на 1 ур. (+150/ур.)",
-  fx:"Lightning Drum: 4-я подряд автоатака по одной цели slows цель и врагов рядом + магический урон (КД 6 с). Урон по монстрам +10%, реген маны в секунду."},
- {n:"Fire Kirin", side:"Обе половины", pt:"30.5 / 47.0 и 53.3 / 69.2",
-  when:"Первый в 00:30 · респ. 02:00 · в 08:00 лагеря меняются",
-  hp:"3 067 HP на 1 ур. (+150/ур.)",
-  fx:"Fire Wheel: урон скиллами поджигает цель — режет броню и сопротивление магии на 2 с и наносит постепенный урон; по шикигами первый удар — магический урон."},
- {n:"Wind Kirin / Water Kirin", side:"Обе половины", pt:"Те же точки, что Lightning/Fire",
-  when:"Первый в 00:30 · респ. 02:00 · в 08:00 лагеря меняются",
-  hp:"3 067 HP на 1 ур. (+150/ур.)",
-  fx:"Стихийные варианты Кирина в тех же точках. Подтверждённые эффекты Lightning и Fire — выше; эффект Wind/Water сверяйся в мете, не выдумываем."},
- {n:"Large Nurikabe", side:"Обе половины", pt:"51.7 / 24.4 и 48.4 / 75.6",
-  when:"Первый в 00:30 · респ. 02:00 · в 08:00 лагеря меняются",
-  hp:"2 789 HP на 1 ур.",
-  fx:"Azure Carp Power: вне боя непрерывно лечится; первая атака восстанавливает HP, излишек превращается в щит. +10% урона по монстрам и реген маны от урона монстрам."},
- {n:"Umbrella", side:"Обе половины", pt:"29.6 / 38.4 и 70.4 / 61.9",
-  when:"Первый в 00:30 · респ. 02:00 · в 08:00 лагеря меняются",
-  hp:"2 789 HP на 1 ур.",
-  fx:"Тот же бафф-тип, что у Large Nurikabe по источнику: Azure Carp — реген вне боя, первая атака лечит / даёт щит."},
- {n:"Parasite", side:"Обе половины", pt:"25.0 / 51.3 и 75.0 / 48.6",
-  when:"Первый в 04:00 · респ. 04:00 · уходит в 09:50",
-  hp:"2 789 HP на 1 ур. (+136/ур.)",
-  fx:"Каждую секунду восстанавливает 1.5% потерянного HP себе; наносит чистый урон башням; +20% скорости бега (режется в бою)."}, 
- {n:"Red Imp", side:"Обе половины", pt:"47.6 / 38.7 и 52.4 / 61.3",
-  when:"Малый лагерь у центра леса",
-  hp:"См. карту источника",
-  fx:"Точка малого лагеря на карте источника. Эффект в открытом фрагменте не расписан — не выдумываем, смотри в мете патча."},
- {n:"Lantern Ghost", side:"Река и лес", pt:"12 точек по карте",
-  when:"Малые лагеря вдоль реки",
-  hp:"См. карту источника",
-  fx:"Мелкие лагеря для добора золота/опыта на ротациях между линиями. Основные точки — на интерактивной карте."},
- {n:"Red Daruma / Golden Daruma", side:"У питов боссов", pt:"39.9 / 59.7 · 64.0 / 36.6 · Golden 31.8 / 67.9",
-  when:"Лагеря рядом с питами боссов",
-  hp:"См. карту источника",
-  fx:"Лагеря у входов в питы. Удобны, чтобы добрать уровень прямо перед боем за Kraken или Serpent Priestess."}
-];
-
 /* Map points (u,v in % of source map; side: 1 = top-left base side, 2 = bottom-right, 0 = shared) */
 OA.MAP_POINTS = [
  {k:"Bases",n:"База (Seimei Well)",u:14.45,v:14.45,side:1},{k:"Bases",n:"База (Seimei Well)",u:85.55,v:85.55,side:2},
@@ -235,13 +261,3 @@ OA.TURRETS = [
  [80.79,67.2,2],[78.05,78.05,2],[28.23,28.23,1],[37.13,34.7,1],[42.32,44.76,1],
  [57.68,55.24,2],[62.87,65.3,2],[71.77,71.77,2]
 ];
-OA.TIMELINE = [
- {t:"00:30",sec:30,label:"Первые лагеря леса (Кирины, Umbrella, Nurikabe)"},
- {t:"04:00",sec:240,label:"Первый Kraken в пите · Parasite"},
- {t:"08:00",sec:480,label:"Лагеря Киринов и Umbrella/Nurikabe меняются"},
- {t:"09:50",sec:590,label:"Parasite уходит с карты"},
- {t:"10:00",sec:600,label:"Serpent Priestess (Orochi) — первый спавн"},
- {t:"17:50",sec:1070,label:"Kraken уходит с карты"},
- {t:"18:00",sec:1080,label:"Nen — первый спавн (зелье возрождения)"}
-];
-OA.RESPAWN = {kraken:270, serpent:300, nen:300, camps:120, parasite:240};

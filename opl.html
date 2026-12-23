@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OPL · Весна 2023 — Heian Trainer</title>
+<meta name="description" content="Архив Onmyoji Arena Pro League за весну 2023 года. Таблица регулярного сезона, составы и тренеры всех десяти команд, награды и статистика финала LF против LNG.M.">
+<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/theme.css?v=26">
+<link rel="stylesheet" href="assets/opl.css?v=26">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1523">
+</head>
+<body>
+<header class="header"><div class="wrap header-in">
+  <a class="logo" href="index.html"><img src="assets/mark.svg" width="48" height="48" alt=""><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+  <nav class="nav" id="menu" aria-label="Основное меню"><a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a><a href="opl.html">OPL</a><a href="training.html">Тренировки</a></nav>
+</div></header>
+
+<main class="wrap opl">
+  <div class="opl-head">
+    <div>
+      <div class="opl-season">Архив OPL <span>Китай · Весна 2023</span></div>
+      <h1>Onmyoji Arena Pro League</h1>
+      <p>17 марта — 17 июня 2023 · 10 команд · 90 серий в регулярном сезоне</p>
+    </div>
+    <a class="opl-score" href="#final" aria-label="Финал, LF 4, LNG.M 2. Открыть разбор">
+      <svg viewBox="0 0 92 92" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <circle cx="46" cy="46" r="44" opacity=".27"/><circle cx="46" cy="46" r="39" stroke-dasharray="1 5" opacity=".34"/>
+        <path d="M25 29H15Q16 49 34 48 M67 29H77Q76 49 58 48 M39 55Q46 60 39 67L32 69V73H60V69L53 67Q46 60 53 55"/>
+        <path d="M24 23H68C67 40 58 56 46 56C34 56 25 40 24 23Z" fill="currentColor" fill-opacity=".09"/>
+        <path d="M23 20H69M46 28L50 35L56 38L50 41L46 48L42 41L36 38L42 35Z" fill="currentColor"/>
+        <path d="M29 27L32 36M39 50L43 52M33 69H59"/>
+      </svg>
+      <div>
+        <small>Финал · 17 июня</small>
+        <strong>LF <b>4 <span>:</span> 2</b> LNG.M</strong>
+        <small>Лучший игрок <em>LF.Yelan</em></small>
+      </div>
+    </a>
+  </div>
+
+  <nav class="opl-views" aria-label="Разделы OPL">
+    <a href="#teams" aria-current="location">Команды</a>
+    <a href="#players">Игроки <span>51</span></a>
+    <a href="#final">Финал</a>
+  </nav>
+  <noscript>Включи JavaScript для просмотра таблицы и составов. Ссылки на отчёты лиги есть внизу страницы.</noscript>
+  <section id="teams" class="opl-split" aria-label="Регулярный сезон и составы">
+    <div class="opl-board">
+      <h2>Регулярный сезон</h2>
+      <p>Выбери команду, чтобы посмотреть её состав на старте сезона.</p>
+      <table class="opl-table" aria-label="Итоговая таблица на 21 мая 2023 года">
+        <thead>
+          <tr><th scope="col">№</th><th scope="col">Команда</th><th scope="col">В – П</th><th scope="col">± карт</th><th scope="col">Победы</th></tr>
+        </thead>
+        <tbody id="oplStandings"></tbody>
+      </table>
+      <p class="opl-note">В – П по сериям. Разница карт учитывает все 18 серий команды. В плей-офф вышла первая восьмёрка.</p>
+    </div>
+    <aside class="opl-squad" id="oplSquad" tabindex="-1" aria-label="Заявка команды"></aside>
+  </section>
+
+  <section id="players" hidden aria-label="Поиск по игрокам">
+    <div class="opl-filters">
+      <input id="oplSearch" type="search" aria-label="Поиск по нику или команде" placeholder="Ник или команда">
+      <select id="oplRole" aria-label="Отбор по позиции"><option value="">Все позиции</option></select>
+      <select id="oplClub" aria-label="Отбор по команде"><option value="">Все команды</option></select>
+      <button id="oplReset" type="button" class="opl-clear">Сбросить</button>
+      <span id="oplCount" role="status"></span>
+    </div>
+    <div class="opl-player-grid" id="oplPlayers"></div>
+  </section>
+
+  <section id="final" class="opl-split" hidden aria-label="Разбор финальной серии">
+    <div class="opl-final-story">
+      <h2>Как LF взяла девятый титул</h2>
+      <p>В финале 17 июня LF обыграла LNG.M со счётом 4–2. Лучшим игроком серии стал стрелок Yelan.</p>
+      <h3>Карта 1 · Четыре убийства без смертей</h3>
+      <p>На 16-й минуте xiaowei забрал Ороти. В бою за цель Yelan на Enma сделал четыре убийства и закончил карту с результатом 4/0/0.</p>
+      <h3>Карта 4 · LNG.M сравнивает счёт</h3>
+      <p>White на Senhime ответил на атаку снизу тройным убийством. На 15-й минуте Avenger забрал Ороти, и LNG.M довела серию до 2–2.</p>
+      <h3>Карты 5 и 6 · Две победы подряд</h3>
+      <p>LF забрала пятую карту за счёт давления в лесу. На шестой cold поймал Yu без команды и помог выиграть бой в центре. LF снесла нижнюю линию обороны и дожала соперника.</p>
+      <a class="btn" href="draft.html?blue=LF&amp;red=LNG.M">Открыть драфт LF и LNG.M</a>
+    </div>
+    <aside class="opl-squad opl-compare">
+      <h2>Карта 4 <small>18 мин 21 с</small></h2>
+      <div class="opl-sides"><b>LNG.M</b><span>Победа LNG.M</span><b>LF</b></div>
+      <div class="opl-kda"><strong>9 / 1 / 29</strong> K / D / A <strong>1 / 9 / 4</strong></div>
+      <div class="opl-bars">
+        <div><b>50,1 тыс.</b> Золото <b>43,3 тыс.</b></div>
+        <div class="opl-vs" style="--share:53.64%"></div>
+        <div><b>9</b> Снесено башен <b>0</b></div>
+        <div class="opl-vs" style="--share:100%"></div>
+        <div><b>1</b> Мираж <b>2</b></div>
+        <div class="opl-vs" style="--share:33.33%"></div>
+        <div><b>1</b> Ороти <b>0</b></div>
+        <div class="opl-vs" style="--share:100%"></div>
+      </div>
+      <p class="opl-note">Сравнение по одной карте. K / D / A — убийства, смерти и содействия.</p>
+    </aside>
+  </section>
+  <section class="opl-leaders">
+    <h2>Лидеры регулярного сезона</h2>
+    <div class="opl-records">
+      <div><span>Игрок сезона</span><strong>24 MVP</strong><b>ESG.ShuangFeng</b><p>Участие в 77% убийств, 23% урона команды</p></div>
+      <div><span>Убийства</span><strong>302</strong><b>LF.Yelan</b><p>4,51 за карту</p></div>
+      <div><span>Содействия</span><strong>577</strong><b>LF.MMT</b><p>8,61 за карту</p></div>
+      <div><span>Полученный урон</span><strong>4 260 210</strong><b>Aster.J</b><p>60 002,96 за карту</p></div>
+    </div>
+  </section>
+  <div class="opl-sources">
+    <b>Источники на китайском</b>
+    <a href="https://shouyou.gamersky.com/news/202303/1572205.shtml" target="_blank" rel="noopener noreferrer">Заявки команд</a>
+    <a href="https://dj.sina.com.cn/article/mykfuth2814826.shtml" target="_blank" rel="noopener noreferrer">Состав LGD</a>
+    <a href="https://shouyou.gamersky.com/news/202305/1602365.shtml" target="_blank" rel="noopener noreferrer">Таблица от 21 мая</a>
+    <a href="https://news.gao7.com/article/1052178-20230606-1" target="_blank" rel="noopener noreferrer">Награды OPL</a>
+    <a href="https://shouyou.gamersky.com/news/202306/1609485.shtml" target="_blank" rel="noopener noreferrer">Отчёт о финале</a>
+  </div>
+</main>
+
+<footer class="footer"><div class="wrap site-end">
+ <div><b>Heian Trainer</b><br>Фан-проект по Onmyoji Arena. Права на игру и иллюстрации принадлежат их владельцам.</div>
+ <div><a href="https://www.onmyojiarena.us/ssl/" target="_blank" rel="noopener">NetEase</a><a href="https://moba.163.com/ssl/" target="_blank" rel="noopener">NetEase CN</a><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index</a><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Карта и тайминги</a></div>
+</div></footer>
+
+
+<script src="assets/common.js?v=26"></script>
+<script src="assets/lane-icons.js?v=26"></script>
+<script src="assets/opl.js?v=26"></script>
+</body>
+</html>

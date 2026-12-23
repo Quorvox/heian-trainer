@@ -5,44 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Тактическая доска и драфт — Heian Trainer (Onmyoji Arena)</title>
 <meta name="description" content="Тактическая доска Onmyoji Arena: ставь токены шикигами, рисуй ротации и стрелки, маркеры вижна и боссов, фазы Early/Mid/Late, драфт пик-бан, экспорт PNG.">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/theme.css?v=26">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1523">
 </head>
 <body>
 <header class="header"><div class="wrap header-in">
-  <a class="logo" href="index.html"><span class="seal">陰陽</span><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
-  <button class="burger" aria-label="Открыть меню">☰</button>
-  <nav class="nav">
-    <a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a>
-  </nav>
+  <a class="logo" href="index.html"><img src="assets/mark.svg" width="48" height="48" alt=""><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+  <nav class="nav" id="menu" aria-label="Основное меню"><a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a><a href="opl.html">OPL</a><a href="training.html">Тренировки</a></nav>
 </div></header>
 
 <main class="wrap planner-main">
 <section class="block">
-  <span class="eyebrow">Coach board</span>
-  <h1 class="title" style="font-size:clamp(32px,5vw,48px);margin-top:14px">Тактическая доска: спавн, рисование, ротации</h1>
-  <p class="sub">Выбери шикигами слева и кликай по карте — токены перетаскиваются мышью или пальцем. Рисуй маршруты от руки, ставь стрелки, вижн и маркеры целей. У каждой фазы (Early / Mid / Late) своя доска. Всё сохраняется в браузере, рисунок можно скачать картинкой.</p>
-
-  <p class="rv"><a class="btn teal" href="board.html">Открыть Canvas-доску в отдельном файле (новый вариант)</a> <a class="btn" href="draft.html">Драфт пик-бан как в игре →</a></p>
+  <div class="page-heading"><h1>Тактическая доска</h1>
+    <div class="hero-btns"><a class="btn small ghost" href="board.html">Canvas-доска</a><a class="btn small" href="draft.html">Открыть драфт</a></div>
+  </div>
   <div class="board-layout">
     <aside class="side rv" aria-label="Инструменты доски">
-      <h4>Инструмент</h4>
-      <button class="toolbtn on" data-mode="select">↖ Выбор / таскать токены</button>
-      <button class="toolbtn" data-mode="spawn">＋ Спавн шикигами</button>
-      <button class="toolbtn" data-mode="draw">✎ Рисовать от руки</button>
-      <button class="toolbtn" data-mode="arrow">➔ Стрелка-ротация</button>
-      <button class="toolbtn" data-mode="marker">◎ Маркер на карте</button>
-      <button class="toolbtn" data-mode="erase">⌫ Ластик / удалить</button>
+      <div class="tools">
+      <button class="toolbtn on" data-mode="select">Выбор</button>
+      <button class="toolbtn" data-mode="spawn">Герой</button>
+      <button class="toolbtn" data-mode="draw">Кисть</button>
+      <button class="toolbtn" data-mode="arrow">Стрелка</button>
+      <button class="toolbtn" data-mode="marker">Метка</button>
+      <button class="toolbtn" data-mode="erase">Ластик</button>
 
-      <h4>Команда для спавна</h4>
-      <button class="toolbtn on" id="teamBlue" style="border-left:6px solid #4da3ff">Синие (База 1)</button>
-      <button class="toolbtn" id="teamRed" style="border-left:6px solid #ff6b6b">Красные (База 2)</button>
-      <p class="note">Сейчас ставишь: <b id="selShiki" style="color:#fff">—</b></p>
+      </div><div class="teams">
+      <button class="toolbtn on" id="teamBlue" style="border-left:6px solid #4da3ff">Синие</button>
+      <button class="toolbtn" id="teamRed" style="border-left:6px solid #ff6b6b">Красные</button></div>
+      <p class="note">Выбран герой <b id="selShiki" style="color:#fff">—</b></p>
 
-      <h4>Шикигами — клик = взять</h4>
+      <details id="heroMenu"><summary>Выбрать шикигами</summary>
       <input type="search" id="poolQ" placeholder="Найти героя…" style="width:100%;margin-bottom:8px" aria-label="Поиск шикигами для спавна">
       <div class="pool" id="pool"></div>
 
-      <h4>Цвет линий</h4>
+      </details><details id="drawMenu"><summary>Линии и маркеры</summary><h4>Цвет линий</h4>
       <div class="swatches" id="colors"></div>
       <h4>Толщина</h4>
       <input type="range" id="thick" min="3" max="16" value="6" aria-label="Толщина линии">
@@ -51,7 +50,7 @@
         <option>Вижн</option><option>Куст / засада</option><option>Босс</option><option>Цель</option><option>Опасность</option>
       </select>
 
-      <h4>Мобы в лесу</h4>
+      </details><details><summary>Настройки и сценарии</summary>
       <label class="drill"><input type="checkbox" id="plannerMobs" checked><span>Показывать Киринов и боссов на карте</span></label>
       <h4>Размер персонажей</h4>
       <input type="range" id="tokenSizeRange" min="16" max="44" value="26" aria-label="Размер персонажей на карте">
@@ -62,7 +61,7 @@
       <button class="toolbtn" id="presetSerpent">Сценарий: Serpent Priestess 10:00</button>
       <h4>Очистка</h4>
       <button class="toolbtn" id="clearTokens">Убрать всех шикигами</button>
-      <button class="toolbtn" id="clearDraw">Стереть линии и маркеры</button>
+      <button class="toolbtn" id="clearDraw">Стереть линии и маркеры</button></details>
     </aside>
 
     <div>
@@ -107,21 +106,18 @@
 
 </main>
 
-<footer class="footer"><div class="wrap">
-  <div class="cols">
-    <div><b style="color:#fff">Heian Trainer</b><br>Фанатский тренировочный сайт по Onmyoji Arena. Не аффилирован с NetEase.</div>
-    <div><b style="color:#fff">Разделы</b><br><a href="shikigami.html">Шикигами</a> · <a href="map.html">Карта</a> · <a href="jungle.html">Лес и боссы</a> · <a href="items.html">Предметы</a></div>
-    <div><b style="color:#fff">Источники</b><br><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Shikigami Index — карта</a><br><a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase</a></div>
-  </div>
+<footer class="footer"><div class="wrap site-end">
+ <div><b>Heian Trainer</b><br>Фан-проект по Onmyoji Arena. Права на игру и иллюстрации принадлежат их владельцам.</div>
+ <div><a href="https://www.onmyojiarena.us/ssl/" target="_blank" rel="noopener">NetEase</a><a href="https://moba.163.com/ssl/" target="_blank" rel="noopener">NetEase CN</a><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index</a><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Карта и тайминги</a></div>
 </div></footer>
 
-<script src="assets/data.js?v=10"></script>
-<script src="assets/logo.js?v=10"></script>
-<script src="assets/common.js?v=10"></script>
-<script src="assets/realmap.js?v=10"></script>
-<script src="assets/portraits.js?v=10"></script>
-<script src="assets/stats.js?v=10"></script>
-<script src="assets/mob-icons.js"></script>
-<script src="assets/planner.js?v=10"></script>
+<script src="assets/data.js?v=26"></script>
+
+<script src="assets/common.js?v=26"></script>
+<script src="assets/realmap.js?v=26"></script>
+<script src="assets/portraits.js?v=26"></script>
+<script src="assets/stats.js?v=26"></script>
+<script src="assets/mob-icons.js?v=26"></script>
+<script src="assets/planner.js?v=26"></script>
 </body>
 </html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренировки — Heian Trainer · Onmyoji Arena</title>
+<meta name="description" content="Тренировки в Heian Trainer. Шикигами, драфт, тренировки и карта Onmyoji Arena на русском языке.">
+<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/theme.css?v=26">
+<link rel="stylesheet" href="assets/training.css?v=26">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1523">
+</head>
+<body>
+<header class="header"><div class="wrap header-in">
+  <a class="logo" href="index.html"><img src="assets/mark.svg" width="48" height="48" alt=""><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+  <nav class="nav" id="menu" aria-label="Основное меню"><a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a><a href="opl.html">OPL</a><a href="training.html">Тренировки</a></nav>
+</div></header>
+<main class="wrap school">
+  <div class="page-heading"><h1>Тренировки</h1><a href="jungle.html#timers" class="btn small ghost">Часы матча</a></div>
+  <div class="practice">
+    <div>
+      <div id="modules" aria-label="Выбери тренировку"></div>
+      <div class="card weekly"><h2>За 7 дней</h2><div id="totals"></div><div id="days"></div><p class="note" id="storage">Результаты сохраняются в этом браузере.</p></div>
+    </div>
+    <section class="exercise" id="exercise" aria-label="Задание">
+      <div id="round"></div>
+      <div id="task"></div>
+      <div id="feedback" aria-live="polite"></div>
+      <div class="actions"><button id="restart" class="btn ghost small">Заново</button><button id="next" class="btn" disabled>Дальше</button></div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer"><div class="wrap site-end">
+ <div><b>Heian Trainer</b><br>Фан-проект по Onmyoji Arena. Права на игру и иллюстрации принадлежат их владельцам.</div>
+ <div><a href="https://www.onmyojiarena.us/ssl/" target="_blank" rel="noopener">NetEase</a><a href="https://moba.163.com/ssl/" target="_blank" rel="noopener">NetEase CN</a><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index</a><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Карта и тайминги</a></div>
+</div></footer>
+<script src="assets/data.js?v=26"></script>
+<script src="assets/common.js?v=26"></script>
+<script src="assets/portraits.js?v=26"></script>
+<script src="assets/realmap.js?v=26"></script>
+<script src="assets/mob-icons.js?v=26"></script>
+<script src="assets/field.js?v=26"></script>
+<script src="assets/field-ui.js?v=26"></script>
+<script src="assets/training.js?v=26"></script>
+</body></html>

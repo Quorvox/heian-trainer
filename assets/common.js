@@ -7,9 +7,19 @@
     if (href === path || (path === "" && href === "index.html")) a.classList.add("active");
   });
   var burger = document.querySelector(".burger"), nav = document.querySelector(".nav");
-  if (burger && nav) burger.addEventListener("click", function(){ nav.classList.toggle("open"); });
-  nav && nav.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", function(){ nav.classList.remove("open"); }); });
-  if (window.OA_LOGO) document.querySelectorAll(".seal").forEach(function(el){ var im = document.createElement("img"); im.className = "logo-img"; im.src = OA_LOGO; im.alt = "Onmyoji Arena"; el.replaceWith(im); });
+  if (burger && nav) {
+    function menu(open){
+      nav.classList.toggle("open", open);
+      burger.setAttribute("aria-expanded", String(open));
+    }
+    burger.addEventListener("click", function(){menu(!nav.classList.contains("open"));});
+    document.addEventListener("click", function(e){if(!burger.contains(e.target)) menu(false);});
+    document.addEventListener("keydown", function(e){
+      if(e.key==="Escape" && nav.classList.contains("open")){menu(false);burger.focus();}
+    });
+    const current=nav.querySelector(".active");
+    if (current) current.setAttribute("aria-current","page");
+  }
 
   var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(es){
     es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });

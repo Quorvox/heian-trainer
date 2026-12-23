@@ -127,7 +127,7 @@
     s.tokens.forEach(function(t){
       var col = TEAM_COLOR[t.team] || TEAM_COLOR.blue;
       var sel = t.id===selectedId;
-      var portrait = window.OA_PORTRAITS && OA_PORTRAITS[t.name];
+      var portrait = window.OA_FACES && OA_FACES[t.name];
       var tr = tokenSize;
       html += '<g class="token'+(sel?" sel":"")+'" data-kind="token" data-id="'+t.id+'" transform="translate('+t.x+','+t.y+')">'+
         '<circle class="body" r="'+tr+'" fill="'+col+'" stroke="'+(sel?"#ffffff":"#0a0e1a")+'" stroke-width="'+(sel?6:3)+'"/>'+
@@ -280,7 +280,10 @@
     svg.style.cursor = (m==="select") ? "default" : (m==="erase" ? "not-allowed" : "crosshair");
   }
   document.querySelectorAll("[data-mode]").forEach(function(b){
-    b.addEventListener("click", function(){ setMode(b.getAttribute("data-mode")); });
+    b.addEventListener("click", function(){ const value=b.getAttribute("data-mode");
+      setMode(value);
+      OA_el("heroMenu").open=value==="spawn";
+      OA_el("drawMenu").open=["marker","draw","arrow"].includes(value); });
   });
   function setTeam(t){
     spawnTeam = t;
@@ -294,13 +297,14 @@
     var q = (OA_el("poolQ").value||"").toLowerCase();
     var list = OA.SHIKIGAMI.filter(function(s){ return s.name.toLowerCase().indexOf(q)>=0; });
     OA_el("pool").innerHTML = list.map(function(s){
-      return '<button data-name="'+OA_esc(s.name)+'" class="'+(s.name===spawnName?"on":"")+'">'+((window.OA_PORTRAITS && OA_PORTRAITS[s.name]) ? '<img src="'+OA_PORTRAITS[s.name]+'" alt="">' : '')+OA_esc(s.name)+'</button>';
+      return '<button data-name="'+OA_esc(s.name)+'" class="'+(s.name===spawnName?"on":"")+'">'+((window.OA_FACES && OA_FACES[s.name]) ? '<img loading="lazy" src="'+OA_FACES[s.name]+'" alt="">' : '')+OA_esc(s.name)+'</button>';
     }).join("");
     OA_el("pool").querySelectorAll("button").forEach(function(b){
       b.addEventListener("click", function(){
         spawnName = b.getAttribute("data-name");
         OA_el("selShiki").textContent = spawnName;
         renderPool(); setMode("spawn");
+        if (innerWidth<=1180) OA_el("heroMenu").open=false;
       });
     });
   }
@@ -374,11 +378,23 @@
     download(new Blob([JSON.stringify({phases:phases, exportedPhase:phase}, null, 2)], {type:"application/json"}), "oa-tactic-"+phase+".json");
     OA_showToast("JSON сохранён");
   });
-  OA_el("exportPng").addEventListener("click", function(){
+  OA_el("exportPng").addEventListener("click", async function(){
     try {
       var clone = svg.cloneNode(true);
       clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
       clone.setAttribute("width","1200"); clone.setAttribute("height","1200");
+      await Promise.all(Array.from(clone.querySelectorAll("image"), async function(node){
+          const src=node.getAttribute("href");
+          if(!src || !/^assets\/faces\/\d+\.png$/.test(src)) return;
+          const image=new Image();
+          image.src=src;
+          await image.decode();
+          const avatar=document.createElement("canvas");
+          avatar.width=image.width;
+          avatar.height=image.height;
+          avatar.getContext("2d").drawImage(image,0,0);
+          node.setAttribute("href",avatar.toDataURL());
+        }));
       var str = new XMLSerializer().serializeToString(clone);
       var url = URL.createObjectURL(new Blob([str], {type:"image/svg+xml;charset=utf-8"}));
       var img = new Image();
@@ -471,8 +487,11 @@
   if (pmobs) pmobs.addEventListener("change", function(){ render(); });
 
   /* ---- boot ---- */
+  const heroParam = new URLSearchParams(location.search).get("hero");
+  if (heroParam && OA.byName(heroParam)) spawnName = heroParam;
   OA_el("selShiki").textContent = spawnName;
+  OA_el("heroMenu").open=innerWidth>1180;
   renderPool();
-  setMode("select");
+  setMode(OA.byName(heroParam) ? "spawn" : "select");
   setPhase("early");
 })();

@@ -4,71 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Драфт пик-бан — Heian Trainer (Onmyoji Arena)</title>
-<meta name="description" content="Драфт Onmyoji Arena как в игре: по очереди баны и пики шикигами, таймер хода, две команды, пул героев с портретами.">
-<link rel="stylesheet" href="assets/style.css?v=10">
+<meta name="description" content="Тренируй пики и баны в Onmyoji Arena. Назови команды, выбери сторону, собери состав 5 на 5 и сравни базовые характеристики шикигами.">
+<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/theme.css?v=26">
+<link rel="stylesheet" href="assets/draft.css?v=26">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0d1523">
 </head>
 <body>
 <header class="header"><div class="wrap header-in">
-  <a class="logo" href="index.html"><span class="seal">陰陽</span><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
-  <button class="burger" aria-label="Открыть меню">☰</button>
-  <nav class="nav">
-    <a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a>
-  </nav>
+  <a class="logo" href="index.html"><img src="assets/mark.svg" width="48" height="48" alt=""><span>Heian Trainer<small>Onmyoji Arena</small></span></a>
+  <button class="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+  <nav class="nav" id="menu" aria-label="Основное меню"><a href="index.html">Главная</a><a href="shikigami.html">Шикигами</a><a href="map.html">Карта</a><a href="jungle.html">Лес и боссы</a><a href="items.html">Предметы</a><a href="planner.html">Тактика</a><a href="draft.html">Драфт</a><a href="opl.html">OPL</a><a href="training.html">Тренировки</a></nav>
 </div></header>
 
-<main class="wrap">
-<section class="block">
-  <span class="eyebrow">Pick / Ban</span>
-  <h1 class="title" style="font-size:clamp(32px,5vw,48px);margin-top:14px">Драфт как в игре</h1>
-  <p class="sub">По очереди: сначала три бана каждой команды, потом пики змейкой. У каждого хода 30 секунд — вышел таймер, бан пропускается, а пик берётся случайный. Кликай героя из пула ниже, когда ход твоей команды.</p>
-
-  <div class="toolbar">
-    <button class="btn" id="startDraft">Начать драфт</button>
-    <button class="btn ghost" id="randomDraft" title="Случайный драфт" aria-label="Случайный драфт" style="font-size:19px;padding:10px 16px">🎲</button>
-    <button class="btn ghost" id="clearDraft">Сбросить</button>
-  </div>
-
-  <div class="draft-arena-v rv">
-    <div id="draftRed"></div>
-    <div class="card draft-center-h">
-      <span class="note" id="draftPhaseText" style="letter-spacing:.14em">ГОТОВО К ДРАФТУ</span>
-      <span class="draft-timer-big" id="draftTimerText">30</span>
-      <span class="draft-team-name" id="draftTurnText">Нажми «Начать драфт»</span>
-      <span class="meter" style="flex:1;margin:0;min-width:170px"><i id="draftTimerBar" style="width:0%"></i></span>
-      <span class="note" id="draftHint">Баны идут по очереди: синие, красные, синие… Потом пики змейкой.</span>
+<main class="wrap draft" id="draft">
+  <section id="draftLobby" aria-labelledby="draftTitle">
+    <div class="df-poster">
+      <div class="df-lineup" id="draftPoster" aria-hidden="true"></div>
+      <h1 id="draftTitle" class="title">Драфт 5 на 5</h1>
+      <p>По 3 бана на команду, затем 5 пиков змейкой.</p>
     </div>
-    <div id="draftBlue"></div>
-  </div>
 
-  <div class="card rv mt" id="cmpBars"></div>
+    <form id="draftSetup">
+      <fieldset class="df-modes">
+        <legend>Режим драфта</legend>
+        <label>
+          <input type="radio" name="mode" value="manual" checked>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H3v4M17 3h4v4M7 21H3v-4M17 21h4v-4M8 8l3 9 2-4 4-2zM13 13l4 4"/></svg>
+          <span><b>Ручной</b>Выбираешь и банишь за обе команды.</span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="duel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 15 3 2l1 5 10 10M13 19l6-6m-3 3 5 5M14 9l7-7-1 5-4 4M8 13l-2 2m4 0-2 2m-3-4 6 6m-3-3-5 5"/></svg>
+          <span><b>С ботом</b>Управляешь одной командой. Соперник ходит сам.</span>
+        </label>
+        <label>
+          <input type="radio" name="mode" value="auto">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span><b>Два бота</b>Назови команды и наблюдай за драфтом.</span>
+        </label>
+      </fieldset>
+      <div class="df-names">
+        <label class="df-blue"><span>Синяя команда</span><input type="text" name="blue" list="draftTeams" maxlength="24" placeholder="Название команды" autocomplete="off"></label>
+        <span aria-hidden="true">VS</span>
+        <label class="df-red"><span>Красная команда</span><input type="text" name="red" list="draftTeams" maxlength="24" placeholder="Название команды" autocomplete="off"></label>
+      </div>
+      <datalist id="draftTeams">
+        <option value="OMG"></option><option value="Aster"></option><option value="LNG.M"></option>
+        <option value="LF"></option><option value="ODG"></option><option value="ESG"></option>
+        <option value="TK"></option><option value="ZGDX"></option><option value="LGD"></option><option value="TYG"></option>
+      </datalist>
+      <div class="df-settings">
+        <label id="draftSide" hidden>Твоя сторона
+          <select name="side"><option value="blue">Синяя</option><option value="red">Красная</option></select>
+        </label>
+        <label id="draftClock">Время на ход
+          <select name="clock"><option value="0">Без таймера</option><option value="30">30 секунд</option><option value="60">60 секунд</option></select>
+        </label>
+        <p id="draftRule">Первый ход у синей команды.</p>
+      </div>
+      <p id="draftError" role="alert" hidden></p>
+      <div class="df-start">
+        <button type="submit" class="btn" id="startDraft">Начать драфт <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+        <button type="button" class="btn ghost" id="resumeDraft" hidden>Продолжить</button>
+        <a href="opl.html">Составы команд OPL</a>
+      </div>
+    </form>
+  </section>
 
-  <h2 class="title" style="margin-top:40px">Пул героев</h2>
-  <p class="sub">Клик по карточке — выбрать этого шикигами на текущий ход (бан или пик).</p>
-  <div class="toolbar">
-    <input type="search" id="poolSearch" placeholder="Поиск героя в пуле…" aria-label="Поиск в пуле героев">
-    <span class="note" id="poolCount"></span>
-  </div>
-  <div class="toolbar" id="poolLaneChips"></div>
-  <div class="toolbar" id="poolRoleChips"></div>
-  <div class="draft-pool-grid rv" id="draftPool"></div>
-  <p class="note mt">Драфт автоматически сохраняется в браузере. Баланс команд считается по реальным базовым статам с Shikigami Index.</p>
-</section>
+  <section id="draftMatch" aria-label="Драфт" hidden>
+    <div class="df-topbar">
+      <div id="draftStatus" role="status"></div>
+      <div class="df-actions">
+        <button id="undoDraft" class="btn ghost small" title="Отменить ход"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 8v2"/></svg>Назад</button>
+        <button id="pauseDraft" class="btn ghost small">Пауза</button>
+        <button id="finishDraft" class="btn ghost small">До конца</button>
+        <button id="clearDraft" class="btn ghost small">Новый драфт</button>
+      </div>
+    </div>
+    <div id="draftTrack" aria-hidden="true"></div>
+    <div class="df-arena">
+      <section id="draftBlue" class="df-team df-blue"></section>
+      <section id="draftRed" class="df-team df-red"></section>
+      <div class="df-center">
+        <div id="draftReveal" hidden></div>
+        <div id="draftSelection">
+          <div class="df-lock">
+            <div id="draftFocus"></div>
+            <button id="skipDraft" class="btn ghost small">Пропустить</button>
+            <button id="confirmDraft" class="btn small" disabled>Закрыть бан</button>
+          </div>
+          <div class="df-filter">
+            <input id="poolSearch" type="search" placeholder="Поиск шикигами" aria-label="Поиск шикигами">
+            <select id="poolLane" aria-label="Линия"><option value="">Все линии</option></select>
+            <select id="poolRole" aria-label="Роль"><option value="">Все роли</option></select>
+          </div>
+          <div id="draftPool"></div>
+        </div>
+        <section id="draftSummary" hidden>
+          <div class="df-summary-title">
+            <h2>Сравнение команд</h2>
+            <select id="draftLevel" aria-label="Уровень шикигами"><option value="1">1-й уровень</option><option value="18">18-й уровень</option></select>
+          </div>
+          <div id="cmpBars"></div>
+          <p>Суммы базовых характеристик без предметов. Прочерк означает, что данных по команде не хватает.</p>
+          <div class="df-end">
+            <button class="btn small" id="againDraft">Повторить драфт</button>
+            <a href="planner.html" class="btn ghost small">К тактике</a>
+          </div>
+        </section>
+      </div>
+    </div>
+    <details id="draftHistory">
+      <summary>История ходов</summary>
+      <ol id="draftLog"></ol>
+    </details>
+  </section>
+  <p id="draftSave" hidden role="status">Браузер заблокировал сохранение. Драфт доступен до закрытия страницы.</p>
 </main>
 
-<footer class="footer"><div class="wrap">
-  <div class="cols">
-    <div><b style="color:#fff">Heian Trainer</b><br>Фанатский тренировочный сайт по Onmyoji Arena. Не аффилирован с NetEase.</div>
-    <div><b style="color:#fff">Разделы</b><br><a href="shikigami.html">Шикигами</a> · <a href="map.html">Карта</a> · <a href="jungle.html">Лес и боссы</a> · <a href="items.html">Предметы</a> · <a href="planner.html">Тактика</a></div>
-    <div><b style="color:#fff">Источники</b><br><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index</a><br><a href="https://www.onmyojiarena.us/" target="_blank" rel="noopener">Официальный сайт NetEase</a></div>
-  </div>
+<footer class="footer"><div class="wrap site-end">
+ <div><b>Heian Trainer</b><br>Фан-проект по Onmyoji Arena. Права на игру и иллюстрации принадлежат их владельцам.</div>
+ <div><a href="https://www.onmyojiarena.us/ssl/" target="_blank" rel="noopener">NetEase</a><a href="https://moba.163.com/ssl/" target="_blank" rel="noopener">NetEase CN</a><a href="https://onmyojiarena.co.in/shikigami/" target="_blank" rel="noopener">Shikigami Index</a><a href="https://onmyojiarena.co.in/map/" target="_blank" rel="noopener">Карта и тайминги</a></div>
 </div></footer>
 
-<script src="assets/data.js?v=10"></script>
-<script src="assets/logo.js?v=10"></script>
-<script src="assets/common.js?v=10"></script>
-<script src="assets/portraits.js?v=10"></script>
-<script src="assets/stats.js?v=10"></script>
-<script src="assets/lane-icons.js?v=10"></script>
-<script src="assets/draft.js?v=10"></script>
+<script src="assets/data.js?v=26"></script>
+
+<script src="assets/common.js?v=26"></script>
+<script src="assets/portraits.js?v=26"></script>
+<script src="assets/stats.js?v=26"></script>
+<script src="assets/lane-icons.js?v=26"></script>
+<script src="assets/draft-engine.js?v=26"></script>
+<script src="assets/draft.js?v=26"></script>
 </body>
 </html>
