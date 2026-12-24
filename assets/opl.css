@@ -11,6 +11,29 @@
 .opl-head{display:flex;justify-content:space-between;align-items:center;gap:24px}
 .opl-season{display:flex;align-items:center;gap:12px;color:var(--sun);font-weight:700;font-size:15px}
 .opl-season span{padding-left:12px;color:var(--sub);font-weight:500;border-left:1px solid var(--rule)}
+.opl-season{margin-bottom:14px}
+.opl-feature{display:grid;grid-template-columns:1fr 1.2fr minmax(232px,.9fr);align-items:center;
+  margin-bottom:32px;padding:24px clamp(20px,3vw,40px);gap:24px;scroll-margin-top:100px;
+  border:1px solid #6e4250;border-radius:16px;background:linear-gradient(112deg,#411e2b,#211d30 40%,#142033 80%)}
+.opl-feature small,.opl-feature label{display:block;color:#cad2df;font-size:14px;line-height:1.4}
+.opl-feature h2,.opl-feature h3{margin:4px 0;font:700 clamp(30px,3vw,42px)/1.16 var(--font);letter-spacing:-.03em}
+.opl-feature strong{color:var(--sun);font-weight:600}
+.opl-spotlight{padding-left:clamp(20px,3vw,40px);border-left:1px solid #ffffff30}
+.opl-matchup{display:grid;gap:8px;max-width:320px;width:100%;justify-self:end}
+.opl-matchup select{width:100%;padding:8px 12px}
+.opl .opl-matchup .btn{margin:0}
+.opl .opl-player-source{margin:0 0 16px}
+.opl button.opl-player[data-club="AVL"]{border-color:#85525b;background:linear-gradient(115deg,#361e2b,var(--steel))}
+.opl button.opl-player[data-club="AVL"]:hover{border-color:var(--sun)}
+@media(max-width:740px){
+  .opl-feature{grid-template-columns:1fr 1fr;gap:18px 10px;padding:18px 14px}
+  .opl-feature small,.opl-feature label{font-size:12px}
+  .opl-feature strong{font-size:14px}
+  .opl-spotlight{padding-left:14px}
+  .opl-matchup{grid-column:1/-1;grid-template-columns:1fr 1.6fr;max-width:none;align-items:center}
+  .opl-matchup label{grid-column:1/-1}
+  .opl-matchup .btn{padding:9px 5px;font-size:13px}
+}
 .opl-score{display:flex;align-items:center;gap:18px;flex-shrink:0;padding:16px 24px 16px 16px;border:1px solid #736140;
   background:radial-gradient(circle at 20% 50%,rgba(221,173,85,.17),transparent 50%),linear-gradient(115deg,#16191e,#171d26);border-radius:16px;color:var(--sun)}
 .opl-score:hover{text-decoration:none;border-color:var(--sun)}

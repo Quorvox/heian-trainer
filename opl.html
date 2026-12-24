@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OPL · Весна 2023 — Heian Trainer</title>
-<meta name="description" content="Архив Onmyoji Arena Pro League за весну 2023 года. Таблица регулярного сезона, составы и тренеры всех десяти команд, награды и статистика финала LF против LNG.M.">
+<title>OPL · Команды и игроки — Heian Trainer</title>
+<meta name="description" content="Профиль AVL и стрелка SqLen, поиск игроков Onmyoji Arena и архив OPL за весну 2023 года.">
 <link rel="stylesheet" href="assets/style.css?v=26">
 <link rel="stylesheet" href="assets/theme.css?v=26">
-<link rel="stylesheet" href="assets/opl.css?v=26">
+<link rel="stylesheet" href="assets/opl.css?v=27">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0d1523">
 </head>
@@ -21,9 +21,8 @@
 <main class="wrap opl">
   <div class="opl-head">
     <div>
-      <div class="opl-season">Архив OPL <span>Китай · Весна 2023</span></div>
       <h1>Onmyoji Arena Pro League</h1>
-      <p>17 марта — 17 июня 2023 · 10 команд · 90 серий в регулярном сезоне</p>
+      <p>Команды, игроки и архив турнира</p>
     </div>
     <a class="opl-score" href="#final" aria-label="Финал, LF 4, LNG.M 2. Открыть разбор">
       <svg viewBox="0 0 92 92" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -34,7 +33,7 @@
         <path d="M29 27L32 36M39 50L43 52M33 69H59"/>
       </svg>
       <div>
-        <small>Финал · 17 июня</small>
+        <small>Финал · 17 июня 2023</small>
         <strong>LF <b>4 <span>:</span> 2</b> LNG.M</strong>
         <small>Лучший игрок <em>LF.Yelan</em></small>
       </div>
@@ -43,14 +42,33 @@
 
   <nav class="opl-views" aria-label="Разделы OPL">
     <a href="#teams" aria-current="location">Команды</a>
-    <a href="#players">Игроки <span>51</span></a>
-    <a href="#final">Финал</a>
+    <a href="#players">Игроки <span id="oplPlayerTotal"></span></a>
+    <a href="#final">Финал 2023</a>
   </nav>
   <noscript>Включи JavaScript для просмотра таблицы и составов. Ссылки на отчёты лиги есть внизу страницы.</noscript>
-  <section id="teams" class="opl-split" aria-label="Регулярный сезон и составы">
+  <section id="teams" aria-label="Команды и составы">
+    <article id="avl" class="opl-feature" tabindex="-1" aria-label="Команда AVL">
+      <div>
+        <small>Данные сообщества</small>
+        <h2>AVL</h2>
+        <strong>9-е место</strong>
+      </div>
+      <div class="opl-spotlight">
+        <small>Стрелок · ADC</small>
+        <h3>SqLen</h3>
+        <strong>MVP 2-й лиги</strong>
+      </div>
+      <div class="opl-matchup">
+        <label for="avlOpponent">Соперник в драфте</label>
+        <select id="avlOpponent"></select>
+        <a class="btn small" id="avlDraft" href="draft.html?blue=AVL">Открыть драфт</a>
+      </div>
+    </article>
+    <div class="opl-season">Архив OPL <span>Китай · Весна 2023</span></div>
+    <div class="opl-split">
     <div class="opl-board">
       <h2>Регулярный сезон</h2>
-      <p>Выбери команду, чтобы посмотреть её состав на старте сезона.</p>
+      <p>17 марта — 17 июня 2023 · 10 команд · 90 серий в регулярном сезоне</p>
       <table class="opl-table" aria-label="Итоговая таблица на 21 мая 2023 года">
         <thead>
           <tr><th scope="col">№</th><th scope="col">Команда</th><th scope="col">В – П</th><th scope="col">± карт</th><th scope="col">Победы</th></tr>
@@ -60,9 +78,11 @@
       <p class="opl-note">В – П по сериям. Разница карт учитывает все 18 серий команды. В плей-офф вышла первая восьмёрка.</p>
     </div>
     <aside class="opl-squad" id="oplSquad" tabindex="-1" aria-label="Заявка команды"></aside>
+    </div>
   </section>
 
   <section id="players" hidden aria-label="Поиск по игрокам">
+    <p class="opl-note opl-player-source">AVL — данные сообщества. Остальные составы взяты из архива OPL за весну 2023 года.</p>
     <div class="opl-filters">
       <input id="oplSearch" type="search" aria-label="Поиск по нику или команде" placeholder="Ник или команда">
       <select id="oplRole" aria-label="Отбор по позиции"><option value="">Все позиции</option></select>
@@ -103,7 +123,7 @@
     </aside>
   </section>
   <section class="opl-leaders">
-    <h2>Лидеры регулярного сезона</h2>
+    <h2>Лидеры регулярного сезона · Весна 2023</h2>
     <div class="opl-records">
       <div><span>Игрок сезона</span><strong>24 MVP</strong><b>ESG.ShuangFeng</b><p>Участие в 77% убийств, 23% урона команды</p></div>
       <div><span>Убийства</span><strong>302</strong><b>LF.Yelan</b><p>4,51 за карту</p></div>
@@ -112,7 +132,7 @@
     </div>
   </section>
   <div class="opl-sources">
-    <b>Источники на китайском</b>
+    <b>Источники архива 2023 года</b>
     <a href="https://shouyou.gamersky.com/news/202303/1572205.shtml" target="_blank" rel="noopener noreferrer">Заявки команд</a>
     <a href="https://dj.sina.com.cn/article/mykfuth2814826.shtml" target="_blank" rel="noopener noreferrer">Состав LGD</a>
     <a href="https://shouyou.gamersky.com/news/202305/1602365.shtml" target="_blank" rel="noopener noreferrer">Таблица от 21 мая</a>
@@ -129,6 +149,6 @@
 
 <script src="assets/common.js?v=26"></script>
 <script src="assets/lane-icons.js?v=26"></script>
-<script src="assets/opl.js?v=26"></script>
+<script src="assets/opl.js?v=27"></script>
 </body>
 </html>

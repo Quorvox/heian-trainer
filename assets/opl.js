@@ -2,7 +2,7 @@
    The order in the published table resolves ties, including ODG / ESG. */
 (function(){
   "use strict";
-  var roles = ["Топ", "Лес", "Мид", "Стрелок", "Поддержка"];
+  var roles = ["Топ", "Лес", "Мид", "Стрелок · ADC", "Поддержка"];
   var icons = ["Top", "Jungle", "Mid", "Bottom", "Support"];
   var teams = [
     {name:"OMG",   wins:14, diff:25,  coach:"Xinye",    lineup:["yun", "2in", "kikyo", "Trophy", "GioGio"]},
@@ -24,7 +24,23 @@
   var el = function(id){ return document.getElementById(id); };
   var standings = el("oplStandings"), squad = el("oplSquad");
   var search = el("oplSearch"), role = el("oplRole"), club = el("oplClub");
-  var players = [], current = teams[3], opponent = teams[2];
+  // AVL has a community profile, separate from the spring 2023 standings.
+  var avl = {name:"AVL"};
+  var draftTeams = [avl].concat(teams);
+  var players = [{team:avl, nick:"SqLen", role:3, honor:"MVP 2-й лиги"}];
+  var current = teams[3], opponent = teams[2], fromArchivePlayer = false;
+
+  function draftLink(link, blue, red){
+    link.href="draft.html?blue="+encodeURIComponent(blue)+"&red="+encodeURIComponent(red);
+    link.textContent="Драфт · "+blue+" vs "+red;
+  }
+  club.add(new Option(avl.name, avl.name));
+  var avlOpponent = el("avlOpponent");
+  teams.forEach(function(team){ avlOpponent.add(new Option(team.name,team.name)); });
+  avlOpponent.value=current.name;
+  function syncAvl(){ draftLink(el("avlDraft"), avl.name, avlOpponent.value); }
+  avlOpponent.addEventListener("change",syncAvl);
+  syncAvl();
 
   function roleIcon(i){
     var src = (window.OA_LANE_ICONS || {})[icons[i]];
@@ -44,6 +60,7 @@
     row.addEventListener("click", function(){ showTeam(team, true); });
   });
   roles.forEach(function(label,i){ role.add(new Option(label, i)); });
+  el("oplPlayerTotal").textContent=players.length;
 
   function showTeam(team, moveToSquad){
     if (team===opponent) opponent=current;
@@ -58,14 +75,13 @@
         return '<div>'+roleIcon(i)+'<span>'+roles[i]+'</span><b>'+[].concat(names).join(" / ")+'</b></div>';
       }).join("")+'</div>'+
       '<div class="opl-versus"><label for="oplOpponent">Соперник в драфте</label>'+
-      '<select id="oplOpponent">'+teams.filter(function(t){return t!==team;}).map(function(t){
+      '<select id="oplOpponent">'+draftTeams.filter(function(t){return t!==team;}).map(function(t){
         return '<option'+(opponent===t?' selected':'')+'>'+t.name+'</option>';
       }).join("")+'</select></div>'+
       '<a class="btn" id="oplDraft" href="draft.html">Открыть драфт</a>';
     function syncDraft(){
-      opponent = teams.find(function(t){return t.name===el("oplOpponent").value;});
-      el("oplDraft").href="draft.html?blue="+encodeURIComponent(team.name)+"&red="+encodeURIComponent(opponent.name);
-      el("oplDraft").textContent="Драфт · "+team.name+" vs "+opponent.name;
+      opponent = draftTeams.find(function(t){return t.name===el("oplOpponent").value;});
+      draftLink(el("oplDraft"),team.name,opponent.name);
     }
     el("oplOpponent").addEventListener("change", syncDraft);
     syncDraft();
@@ -79,13 +95,14 @@
     var q=search.value.trim().toLowerCase();
     var matches=players.filter(function(p){
       return (!club.value || p.team.name===club.value) && (!role.value || p.role===Number(role.value)) &&
-        (p.team.name+"."+p.nick).toLowerCase().includes(q);
+        (p.team.name+"."+p.nick+" "+roles[p.role]+(p.role===3?" АДК":"")).toLowerCase().includes(q);
     });
     el("oplCount").textContent=matches.length+" из "+players.length;
     el("oplPlayers").innerHTML=matches.map(function(p){
+      var honor=p.honor||honors[p.nick];
       return '<button type="button" data-club="'+p.team.name+'" class="opl-player">'+roleIcon(p.role)+
         '<span><b>'+p.nick+'</b><small>'+roles[p.role]+'</small></span><strong>'+p.team.name+'</strong>'+
-        (honors[p.nick]?'<em>'+honors[p.nick]+'</em>':'')+'</button>';
+        (honor?'<em>'+honor+'</em>':'')+'</button>';
     }).join("") || '<p>По этим фильтрам игроков нет. Сбрось фильтры или измени запрос.</p>';
   }
   search.addEventListener("input",showPlayers);
@@ -99,8 +116,13 @@
   el("oplPlayers").addEventListener("click",function(event){
     var player=event.target.closest("[data-club]");
     if(!player) return;
+    if(player.dataset.club===avl.name){
+      location.hash="avl";
+      return;
+    }
     var team=teams.find(function(t){return t.name===player.dataset.club;});
     showTeam(team,false);
+    fromArchivePlayer=true;
     location.hash="teams";
   });
 
@@ -114,10 +136,14 @@
       else link.removeAttribute("aria-current");
     });
     if (id==="players") showPlayers();
-    if (scroll) {
-      var target=id==="teams" && window.matchMedia("(max-width: 860px)").matches ? squad : document.querySelector(".opl-views");
+    if (location.hash==="#avl") {
+      el("avl").focus({preventScroll:true});
+      el("avl").scrollIntoView({block:"start"});
+    } else if (scroll) {
+      var target=id==="teams" && fromArchivePlayer ? squad : document.querySelector(".opl-views");
       target.scrollIntoView({block:"start"});
     }
+    fromArchivePlayer=false;
   }
   showTeam(current,false);
   setView(false);
